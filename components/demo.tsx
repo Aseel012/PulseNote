@@ -3,7 +3,7 @@
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useEffect, useReducer, useState } from "react";
 import { demoReducer, initialDemoState } from "@/lib/demo";
-import { renderMarkdown } from "@/lib/markdown";
+import { renderMarkdown, wordCount } from "@/lib/markdown";
 import { MODES, getMode, type ModeId } from "@/lib/notes";
 import { useSound } from "@/lib/sound";
 import { CopyButton } from "./ui/copy-button";
@@ -57,9 +57,7 @@ export function Demo() {
   return (
     <section id="demo" className="shell mt-24 scroll-mt-24 sm:mt-32">
       <SectionHead
-        index="01"
         label="Demo"
-        aside="three presets · one recording"
         title={
           <>
             Voice in. <span className="text-[#8d929a]">Markdown out.</span>
@@ -130,7 +128,7 @@ export function Demo() {
             <div className="flex flex-col p-5 sm:p-6">
               <div className="flex items-baseline justify-between gap-3">
                 <span className="label">transcript</span>
-                <span className="font-mono text-[10.5px] text-muted">{mode.duration} · on-device</span>
+                <span className="num text-[10.5px] text-muted">{mode.duration}</span>
               </div>
               <Waveform active={recording} className="mt-4" />
               <ul className="mt-5 min-h-[132px] space-y-3.5">
@@ -150,13 +148,12 @@ export function Demo() {
                   </motion.li>
                 ))}
               </ul>
-              <p className="mt-auto pt-6 font-mono text-[10px] text-muted">audio stays local · kept with the note</p>
             </div>
 
             <div className="border-t border-line bg-[#fcfcfb] p-5 sm:p-6 lg:border-l lg:border-t-0">
               <div className="flex items-baseline justify-between gap-3">
                 <span className="label">markdown</span>
-                <span className="font-mono text-[10.5px] text-muted">{mode.words} words</span>
+                <span className="num text-[10.5px] text-muted">{wordCount(markdown)} words</span>
               </div>
               <div className="relative mt-4 min-h-[268px]">
                 <AnimatePresence mode="wait" initial={false}>

@@ -20,7 +20,6 @@ export function ClosingCta() {
             <div className="mt-7 flex justify-center">
               <DownloadButton>Download for macOS</DownloadButton>
             </div>
-            <p className="mt-4 font-mono text-[10.5px] text-muted">free · 24 MB · no account</p>
           </div>
         </div>
       </Reveal>
@@ -63,12 +62,8 @@ export function Footer() {
           ))}
         </div>
 
-        <div className="mt-12 flex flex-col gap-3 border-t border-line pt-5 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-12 border-t border-line pt-5">
           <p className="font-mono text-[10.5px] text-muted">© 2026 PulseNote Labs</p>
-          <p className="flex items-center gap-2 font-mono text-[10.5px] text-muted">
-            <span className="h-1.5 w-1.5 rounded-full bg-accent" aria-hidden="true" />
-            all systems local
-          </p>
         </div>
       </div>
     </footer>

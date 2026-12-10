@@ -19,6 +19,11 @@ export function renderMarkdown(mode: NoteMode): string {
   return `${lines.join("\n").trimEnd()}\n`;
 }
 
+/** Real word count of the rendered note, so the page never states an invented figure. */
+export function wordCount(source: string): number {
+  return source.split(/\s+/).filter((word) => /[A-Za-z0-9]/.test(word)).length;
+}
+
 export interface MarkdownToken {
   text: string;
   tone: "head" | "sub" | "mark" | "text" | "mono";

@@ -14,15 +14,15 @@ function StoreSpecimen() {
     <div className="space-y-1.5 font-mono text-[10.5px]">
       <div className="flex items-baseline justify-between gap-2 rounded-[6px] px-2 py-1.5 transition-colors duration-200 hover:bg-mist">
         <span className="truncate text-body">notes.db</span>
-        <span className="shrink-0 text-muted">62 KB</span>
+        <span className="shrink-0 text-muted">index only</span>
       </div>
       <div className="flex items-baseline justify-between gap-2 rounded-[6px] px-2 py-1.5 transition-colors duration-200 hover:bg-mist">
         <span className="truncate text-body">notes/</span>
-        <span className="shrink-0 text-muted">14 files</span>
+        <span className="shrink-0 text-muted">markdown</span>
       </div>
       <div className="flex items-baseline justify-between gap-2 rounded-[6px] px-2 py-1.5 transition-colors duration-200 hover:bg-mist">
         <span className="truncate text-accent">pn reindex</span>
-        <span className="shrink-0 text-muted">rebuild</span>
+        <span className="shrink-0 text-muted">rebuilds it</span>
       </div>
     </div>
   );
@@ -127,7 +127,7 @@ function NetworkSpecimen() {
     <div className="rounded-[6px] border border-line bg-mist/60 p-2.5 font-mono text-[10px] leading-[1.8]">
       <p className="text-body">egress.log</p>
       <p className="text-muted">— no endpoints configured</p>
-      <p className="text-muted">— 0 requests since install</p>
+      <p className="text-muted">— nothing to send</p>
       <p className="text-accent">local only</p>
     </div>
   );
@@ -146,9 +146,7 @@ export function Features() {
   return (
     <section id="features" className="shell mt-24 scroll-mt-24 sm:mt-32">
       <SectionHead
-        index="03"
         label="Developer features"
-        aside="six things that matter"
         title={
           <>
             Built for the repo <span className="text-[#8d929a]">you already have.</span>

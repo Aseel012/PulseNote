@@ -1,58 +1,29 @@
 "use client";
 
-import { motion, useReducedMotion } from "motion/react";
+import { HeroHeadline } from "./hero-headline";
 import { getMode } from "@/lib/notes";
-import { renderMarkdown } from "@/lib/markdown";
-import { SPECS, VERSION } from "@/lib/content";
+import { renderMarkdown, wordCount } from "@/lib/markdown";
+import { PROOFS } from "@/lib/content";
 import { DownloadButton } from "./ui/download-button";
+import { NoteList } from "./note-list";
 import { MarkdownBlock } from "./ui/markdown-block";
 import { Reveal } from "./ui/reveal";
 import { Waveform } from "./ui/waveform";
 
 const NOTE_LIST = [
-  { name: "standup-2026-12-10.md", meta: "today", active: true },
-  { name: "bug-export-dupes.md", meta: "9 dec", active: false },
-  { name: "adr-014-local-store.md", meta: "8 dec", active: false },
-  { name: "1-1-priya.md", meta: "5 dec", active: false },
+  { name: "standup-2026-12-10.md" },
+  { name: "bug-export-dupes.md" },
+  { name: "adr-014-local-store.md" },
+  { name: "1-1-priya.md" },
 ];
 
 const standup = getMode("standup");
+const standupMarkdown = renderMarkdown(standup);
 
 export function Hero() {
-  const reduced = useReducedMotion();
-
   return (
     <section id="top" className="shell pt-12 sm:pt-16 lg:pt-20">
-      <div className="flex items-center gap-3">
-        <span className="label text-body">v{VERSION}</span>
-        <span className="h-3 w-px bg-line-strong" aria-hidden="true" />
-        <span className="label">local-first</span>
-        <span className="h-3 w-px bg-line-strong" aria-hidden="true" />
-        <span className="label">no account</span>
-      </div>
-
-      <motion.h1
-        initial={reduced ? false : { opacity: 0, y: 16 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-        className="mt-7 max-w-[15ch] text-[clamp(2.65rem,7.4vw,4.85rem)] font-semibold leading-[0.97] tracking-[-0.042em] text-ink"
-      >
-        Talk for a minute.
-        <span className="block text-[#8d929a]">
-          Commit a{" "}
-          <span className="relative inline-block">
-            clean note
-            <motion.span
-              aria-hidden="true"
-              initial={reduced ? false : { scaleX: 0 }}
-              animate={{ scaleX: 1 }}
-              transition={{ duration: 0.8, delay: 0.55, ease: [0.22, 1, 0.36, 1] }}
-              className="absolute inset-x-0 -bottom-1 h-[2px] origin-left bg-accent sm:-bottom-1.5"
-            />
-          </span>
-          .
-        </span>
-      </motion.h1>
+      <HeroHeadline />
 
       <Reveal delay={0.15}>
         <p className="mt-7 max-w-[54ch] text-[16px] leading-[1.62] text-body sm:text-[17px]">
@@ -72,10 +43,6 @@ export function Hero() {
             <path d="M3 8h9.2M8.8 4.4 12.4 8l-3.6 3.6" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
         </a>
-      </Reveal>
-
-      <Reveal delay={0.28}>
-        <p className="mt-4 font-mono text-[11px] tracking-[0.02em] text-muted">free · 24 MB · macOS, Windows, Linux</p>
       </Reveal>
 
       <Reveal delay={0.1} className="mt-12 sm:mt-14">
@@ -101,30 +68,13 @@ export function Hero() {
           <div className="grid md:grid-cols-[176px_minmax(0,1fr)] lg:grid-cols-[176px_minmax(0,1fr)_minmax(0,1.04fr)]">
             <aside className="hidden border-r border-line p-3 md:block">
               <p className="label px-1 pb-2">notes</p>
-              <ul className="space-y-0.5">
-                {NOTE_LIST.map((note) => (
-                  <li key={note.name}>
-                    <span
-                      className={`flex items-center justify-between gap-2 rounded-[6px] px-2 py-1.5 ${
-                        note.active ? "bg-accent-soft" : ""
-                      }`}
-                    >
-                      <span
-                        className={`truncate font-mono text-[10.5px] ${note.active ? "text-accent" : "text-body"}`}
-                      >
-                        {note.name}
-                      </span>
-                      <span className="shrink-0 font-mono text-[9.5px] text-[#5f646c]">{note.meta}</span>
-                    </span>
-                  </li>
-                ))}
-              </ul>
+              <NoteList notes={NOTE_LIST} />
             </aside>
 
             <div className="p-4 sm:p-5">
               <div className="flex items-baseline justify-between gap-3">
                 <span className="label">transcript</span>
-                <span className="font-mono text-[10.5px] text-muted">38s · on-device</span>
+                <span className="num text-[10.5px] text-muted">38s</span>
               </div>
               <Waveform active className="mt-4" />
               <ul className="mt-5 space-y-3.5">
@@ -140,25 +90,21 @@ export function Hero() {
             <div className="border-t border-line bg-[#fcfcfb] p-4 sm:p-5 md:col-span-2 lg:col-span-1 lg:border-l lg:border-t-0">
               <div className="flex items-baseline justify-between gap-3">
                 <span className="label">markdown</span>
-                <span className="font-mono text-[10.5px] text-muted">96 words</span>
+                <span className="num text-[10.5px] text-muted">{wordCount(standupMarkdown)} words</span>
               </div>
-              <MarkdownBlock source={renderMarkdown(standup)} className="mt-4" />
+              <MarkdownBlock source={standupMarkdown} className="mt-4" />
             </div>
           </div>
 
-          <div className="flex h-9 items-center justify-between gap-3 border-t border-line px-3.5 font-mono text-[10.5px] text-muted sm:px-4">
-            <span className="truncate">sqlite · 14 notes · 0 requests</span>
-            <span className="hidden shrink-0 sm:inline">⌘S saved</span>
-          </div>
         </div>
       </Reveal>
 
       <Reveal delay={0.05} className="mt-10">
         <dl className="grid grid-cols-2 gap-y-6 border-t border-line pt-6 sm:grid-cols-4">
-          {SPECS.map((spec) => (
-            <div key={spec.label} className="pr-4">
-              <dt className="text-[13px] font-medium text-ink">{spec.value}</dt>
-              <dd className="mt-0.5 font-mono text-[10.5px] uppercase tracking-[0.12em] text-muted">{spec.label}</dd>
+          {PROOFS.map((proof) => (
+            <div key={proof.label} className="pr-4">
+              <dt className="num text-[22px] font-medium leading-none tracking-[-0.02em] text-ink">{proof.value}</dt>
+              <dd className="mt-2 font-mono text-[10.5px] uppercase tracking-[0.12em] text-muted">{proof.label}</dd>
             </div>
           ))}
         </dl>

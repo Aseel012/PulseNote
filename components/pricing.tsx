@@ -17,9 +17,7 @@ export function Pricing() {
   return (
     <section id="pricing" className="shell mt-24 scroll-mt-24 sm:mt-32">
       <SectionHead
-        index="04"
         label="Pricing"
-        aside="two plans · no seats"
         title={
           <>
             Two plans. <span className="text-[#8d929a]">No seats, no sales call.</span>
@@ -77,13 +75,16 @@ export function Pricing() {
                   <h3 className="text-[15px] font-medium text-ink">{plan.name}</h3>
                   {pro ? (
                     <span className="rounded-[5px] border border-accent-line bg-accent-soft px-1.5 py-0.5 font-mono text-[9.5px] uppercase tracking-[0.12em] text-accent">
-                      most engineers
+                      recommended
                     </span>
                   ) : null}
                 </div>
                 <p className="mt-1 text-[12.5px] text-muted">{plan.pitch}</p>
 
-                <div className="mt-6 flex items-end gap-2">
+                <div className="mt-6 flex items-end gap-1">
+                  <span className="num pb-1.5 text-[18px] leading-none text-muted" aria-hidden="true">
+                    $
+                  </span>
                   <AnimatePresence mode="wait" initial={false}>
                     <motion.span
                       key={`${plan.id}-${cycle}`}
@@ -91,13 +92,13 @@ export function Pricing() {
                       animate={{ opacity: 1, y: 0 }}
                       exit={{ opacity: 0, y: -6 }}
                       transition={{ duration: 0.16 }}
-                      className="text-[38px] font-semibold leading-none tracking-[-0.04em] text-ink"
+                      className="num text-[44px] font-medium leading-none tracking-[-0.02em] text-ink"
                     >
-                      {plan.price[cycle]}
+                      {plan.price[cycle].replace("$", "")}
                     </motion.span>
                   </AnimatePresence>
                   <span className="pb-1 font-mono text-[10.5px] text-muted">
-                    {plan.price[cycle] === "$0" ? plan.cadence : "per month"}
+                    {plan.price[cycle] === "$0" ? plan.cadence : "/ month"}
                   </span>
                 </div>
                 <p className="mt-1.5 h-4 font-mono text-[10px] text-muted">

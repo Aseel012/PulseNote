@@ -2,10 +2,11 @@
 
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useEffect, useState } from "react";
-import { NAV_LINKS, VERSION } from "@/lib/content";
+import { NAV_LINKS } from "@/lib/content";
 import { useSound } from "@/lib/sound";
 import { DownloadButton } from "./ui/download-button";
 import { LogoMark } from "./ui/logo";
+import { DirectionFill } from "./ui/direction-fill";
 import { SoundToggle } from "./ui/sound-toggle";
 
 export function Nav() {
@@ -38,14 +39,11 @@ export function Nav() {
         }`}
       >
         <div className="shell flex h-16 items-center justify-between gap-4">
-          <a href="#top" className="group flex items-center gap-2.5 rounded-sm">
-            <span className="text-ink transition-transform duration-300 ease-out group-hover:scale-[1.06]">
+          <a href="#top" className="flex items-center rounded-sm text-ink">
+            <DirectionFill>
               <LogoMark />
-            </span>
-            <span className="text-[15px] font-semibold tracking-[-0.015em] text-ink">PulseNote</span>
-            <span className="ml-0.5 hidden rounded-[5px] border border-line px-1.5 py-[2px] font-mono text-[10px] text-muted sm:inline">
-              v{VERSION}
-            </span>
+              <span className="text-[15px] font-semibold tracking-[-0.015em]">PulseNote</span>
+            </DirectionFill>
             <span className="sr-only">, back to top</span>
           </a>
 

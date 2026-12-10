@@ -5,9 +5,9 @@ import { Modal } from "./ui/modal";
 import { CopyButton } from "./ui/copy-button";
 
 const PLATFORMS = [
-  { id: "macos", label: "macOS", command: "brew install --cask pulsenote", requirement: "macOS 13 or newer · Apple silicon and Intel" },
-  { id: "windows", label: "Windows", command: "winget install PulseNote.PulseNote", requirement: "Windows 11 · x64 and arm64" },
-  { id: "linux", label: "Linux", command: "curl -fsSL https://get.pulsenote.app | sh", requirement: "Ubuntu 22.04+ · AppImage and deb" },
+  { id: "macos", label: "macOS", command: "brew install --cask pulsenote", requirement: "macOS 13 or newer" },
+  { id: "windows", label: "Windows", command: "winget install PulseNote.PulseNote", requirement: "Windows 11" },
+  { id: "linux", label: "Linux", command: "curl -fsSL https://get.pulsenote.app | sh", requirement: "Ubuntu 22.04 or newer" },
 ] as const;
 
 type PlatformId = (typeof PLATFORMS)[number]["id"];
@@ -23,7 +23,6 @@ export function DownloadDialog({ open, tier, onClose }: { open: boolean; tier: "
           <h2 id="download-title" className="text-[19px] font-semibold tracking-[-0.02em] text-ink">
             Get PulseNote
           </h2>
-          <p className="mt-1 font-mono text-[11px] uppercase tracking-[0.14em] text-muted">v1.4 · 24 MB · signed</p>
         </div>
         <button
           type="button"

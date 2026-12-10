@@ -15,7 +15,6 @@ export interface NoteMode {
   label: string;
   file: string;
   duration: string;
-  words: number;
   transcript: TranscriptLine[];
   title: string;
   sections: NoteSection[];
@@ -27,7 +26,6 @@ export const MODES: NoteMode[] = [
     label: "Standup",
     file: "standup-2026-12-10.md",
     duration: "0:38",
-    words: 96,
     title: "Standup — Wed 10 Dec 2026",
     transcript: [
       { at: "00:02", text: "Okay, standup. Yesterday I finished the sync retry loop, and the flaky test is finally gone." },
@@ -54,7 +52,6 @@ export const MODES: NoteMode[] = [
     label: "Bug report",
     file: "bug-export-dupes.md",
     duration: "0:52",
-    words: 128,
     title: "Bug — duplicate front matter on re-export",
     transcript: [
       { at: "00:03", text: "Bug. If I export the same note twice, the Obsidian file gets two copies of the front matter." },
@@ -72,7 +69,6 @@ export const MODES: NoteMode[] = [
     label: "Decision",
     file: "adr-014-local-store.md",
     duration: "1:04",
-    words: 156,
     title: "ADR 014 — Files are the source of truth",
     transcript: [
       { at: "00:04", text: "Decision. Notes stay in SQLite and Markdown, and the file is the source of truth, not the database." },
@@ -80,7 +76,7 @@ export const MODES: NoteMode[] = [
       { at: "00:48", text: "Consequence: every write is a file write, so we need a write queue. Fine at one note at a time." },
     ],
     sections: [
-      { heading: "Status", lines: ["Accepted · 10 Dec 2026"] },
+      { heading: "Status", lines: ["Accepted 10 Dec 2026"] },
       { heading: "Decision", lines: ["Notes live as Markdown files. SQLite indexes them; it does not own them."] },
       { heading: "Why", lines: ["People already trust files. A database-only note is one bad migration away from gone."] },
       { heading: "Consequences", lines: ["- Every write is a file write", "- A write queue serialises saves", "- Index rebuild is a first-class command: `pn reindex`"] },

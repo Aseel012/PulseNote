@@ -102,7 +102,7 @@ function SyncSpecimen() {
   const snippet =
     target === "git"
       ? "git add notes/standup-2026-12-10.md\ngit commit -m \"Standup — Wed 10 Dec\""
-      : "~/vault/work/standup/2026-12-10.md\nfront matter merged · 0 conflicts";
+      : "~/vault/work/standup/2026-12-10.md";
 
   return (
     <div className="rounded-[10px] border border-line bg-mist/50 p-4">
@@ -144,7 +144,6 @@ function SyncSpecimen() {
         </AnimatePresence>
       </div>
       <div className="mt-3 flex items-center justify-between gap-2">
-        <span className="font-mono text-[10px] text-muted">one file · one commit</span>
         <CopyButton text={snippet} compact />
       </div>
     </div>
@@ -157,9 +156,7 @@ export function Workflow() {
   return (
     <section id="workflow" className="shell mt-24 scroll-mt-24 sm:mt-32">
       <SectionHead
-        index="02"
         label="Workflow"
-        aside="capture · structure · sync"
         title={
           <>
             Three steps. <span className="text-[#8d929a]">No meeting.</span>
@@ -175,12 +172,9 @@ export function Workflow() {
             <Reveal key={step.id} delay={index * 0.04}>
               <div className="grid gap-6 border-t border-line py-8 md:grid-cols-[minmax(0,1fr)_minmax(0,0.92fr)] md:gap-14 md:py-10">
                 <div>
-                  <div className="flex items-baseline gap-3">
-                    <span className="font-mono text-[11px] text-accent">{step.index}</span>
-                    <h3 className="text-[19px] font-semibold tracking-[-0.02em] text-ink sm:text-[21px]">{step.title}</h3>
-                  </div>
+                  <h3 className="text-[19px] font-semibold tracking-[-0.02em] text-ink sm:text-[21px]">{step.title}</h3>
                   <p className="mt-3 max-w-[44ch] text-[14.5px] leading-[1.62] text-body">{step.body}</p>
-                  <p className="mt-4 font-mono text-[10.5px] text-muted">{step.meta}</p>
+
                 </div>
                 <Specimen />
               </div>
@@ -188,9 +182,6 @@ export function Workflow() {
           );
         })}
       </div>
-      <p className="border-t border-line pt-4 font-mono text-[10.5px] text-muted">
-        same recording, three templates · nothing leaves the machine
-      </p>
     </section>
   );
 }
