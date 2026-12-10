@@ -1,0 +1,86 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    @apply bg-paper font-sans text-ink antialiased;
+    font-feature-settings: "ss01" on, "cv01" on;
+  }
+
+  ::selection {
+    background: #dfe5fd;
+    color: #0b0c0e;
+  }
+
+  :focus-visible {
+    outline: 2px solid #2444e5;
+    outline-offset: 2px;
+    border-radius: 3px;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+}
+
+@layer components {
+  .shell {
+    @apply mx-auto w-full max-w-shell px-5 sm:px-8;
+  }
+
+  .label {
+    @apply font-mono text-[10.5px] uppercase tracking-[0.15em] text-muted;
+  }
+}
+
+@layer utilities {
+  .shadow-frame {
+    box-shadow:
+      0 1px 2px rgba(11, 12, 14, 0.04),
+      0 24px 48px -40px rgba(11, 12, 14, 0.35);
+  }
+
+  .shadow-dialog {
+    box-shadow: 0 24px 60px -28px rgba(11, 12, 14, 0.4);
+  }
+
+  .dot-field {
+    background-image: radial-gradient(circle at 1px 1px, rgba(11, 12, 14, 0.11) 1px, transparent 0);
+    background-size: 22px 22px;
+    -webkit-mask-image: radial-gradient(ellipse at center, #000 18%, transparent 76%);
+    mask-image: radial-gradient(ellipse at center, #000 18%, transparent 76%);
+  }
+}
+
+@keyframes wave-bar {
+  0%,
+  100% {
+    transform: scaleY(0.45);
+  }
+  50% {
+    transform: scaleY(1.06);
+  }
+}
+
+.wave-bar {
+  transform-origin: center;
+  animation: wave-bar 1.15s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .wave-bar {
+    animation: none !important;
+  }
+}

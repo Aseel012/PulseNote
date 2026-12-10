@@ -1,0 +1,14 @@
+PulseNote landing page
+======================
+
+Node 20 or newer. From this folder:
+
+  npm install
+  npm run dev
+  # open http://localhost:3000
+
+Production build:
+
+  npm run build && npm start
+
+No env vars, no accounts, no external services. The four sound files are already in public/sounds.

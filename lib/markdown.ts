@@ -1,0 +1,38 @@
+import type { NoteMode } from "./notes";
+
+/**
+ * The single Markdown renderer used by the preview and the copy button.
+ * Deliberately small: a title, then sections. Every preset produces the same
+ * shape, which is what the templates promise.
+ */
+export function renderMarkdown(mode: NoteMode): string {
+  const lines: string[] = [`# ${mode.title}`, ""];
+
+  for (const section of mode.sections) {
+    lines.push(`## ${section.heading}`, "");
+    for (const line of section.lines) {
+      lines.push(line);
+    }
+    lines.push("");
+  }
+
+  return `${lines.join("\n").trimEnd()}\n`;
+}
+
+export interface MarkdownToken {
+  text: string;
+  tone: "head" | "sub" | "mark" | "text" | "mono";
+}
+
+/** Line-level tokens for the styled preview. No HTML, no parser dependency. */
+export function tokenizeMarkdown(source: string): MarkdownToken[][] {
+  return source
+    .replace(/\n$/, "")
+    .split("\n")
+    .map((line) => {
+      if (line.startsWith("# ")) return [{ text: "#", tone: "mark" as const }, { text: ` ${line.slice(2)}`, tone: "head" as const }];
+      if (line.startsWith("## ")) return [{ text: "##", tone: "mark" as const }, { text: ` ${line.slice(3)}`, tone: "sub" as const }];
+      if (line.startsWith("- ")) return [{ text: "– ", tone: "mark" as const }, { text: line.slice(2), tone: "text" as const }];
+      return [{ text: line, tone: line ? ("text" as const) : ("text" as const) }];
+    });
+}
