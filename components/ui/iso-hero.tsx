@@ -1,82 +1,118 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { motion, useReducedMotion } from "motion/react";
+import { Waveform } from "./waveform";
 
 /**
- * Hero illustration: voice in on the left sheet, structured Markdown out on the
- * right one. Isometric, thin strokes, page palette, one accent. Decorative.
+ * Hero product shot: the PulseNote window itself, not a drawing of an idea.
+ * Chrome, note list, live capture with the running timer, and the Markdown it
+ * commits, so the whole voice-to-file loop reads in one glance.
  *
- * `compact` is the phone drawing: fewer bars and one text line, drawn with
- * heavier strokes so it still reads at 300px instead of turning to mush.
+ * `compact` is the phone shot: the note list is dropped, chrome, waveform and
+ * the output strip stay.
  */
-const BARS: [number, number, number][] = [
-  [124.9, 102.5, 92.5],
-  [131.8, 106.5, 88.5],
-  [138.7, 110.5, 84.5],
-  [145.7, 114.5, 99.5],
-  [152.6, 118.5, 88.5],
-  [159.5, 122.5, 100.5],
-  [166.5, 126.5, 114.5],
-  [173.4, 130.5, 106.5],
-  [180.3, 134.5, 117.5],
-  [187.2, 138.5, 129.5],
-  [194.2, 142.5, 121.5],
-  [201.1, 146.5, 132.5],
-];
+const NOTE = "adr-014-local-store.md";
+const OUT_PATH = `~/PulseNote/notes/${NOTE}`;
 
-const MD_LINES = ["M308.1 118L368.8 153", "M296 125L375.7 171", "M283.9 132L330.7 159"];
+const ROWS = ["adr-014-local-store", "standup-2026-12-10", "1-1-priya"];
+
+const LINES = [
+  { at: "00:04", text: "Notes stay in SQLite and Markdown" },
+  { at: "00:26", text: "Reason: people already trust files" },
+  { at: "00:48", text: "Every write is a file write, so a write queue" },
+];
 
 export function IsoHero({ className = "", variant = "full" }: { className?: string; variant?: "full" | "compact" }) {
   const reduced = useReducedMotion();
   const compact = variant === "compact";
-  const bars = compact ? BARS.filter((_, index) => index % 2 === 0) : BARS;
-  const lines = compact ? MD_LINES.slice(0, 1) : MD_LINES;
-  const edge = compact ? 1.4 : 1;
+  const [seconds, setSeconds] = useState(64);
+
+  useEffect(() => {
+    if (reduced) return;
+    const id = window.setInterval(() => setSeconds((s) => (s >= 599 ? 64 : s + 1)), 1000);
+    return () => window.clearInterval(id);
+  }, [reduced]);
+
+  const clock = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
+  const lines = compact ? LINES.slice(0, 2) : LINES;
 
   return (
-    <motion.div
-      className={className}
-      animate={reduced ? undefined : { y: [0, -6, 0] }}
-      transition={reduced ? undefined : { duration: 9, repeat: Infinity, ease: "easeInOut" }}
-    >
-      <svg
-        viewBox="60 55 380 175"
-        fill="none"
-        aria-hidden="true"
-        className="w-full"
-        strokeLinejoin="round"
-        strokeLinecap="round"
-      >
-        <motion.g
-          animate={reduced ? undefined : { y: [0, 2.5, 0] }}
-          transition={reduced ? undefined : { duration: 7.5, repeat: Infinity, ease: "easeInOut" }}
-        >
-          <polygon points="252.2,133 177.7,176 177.7,183 252.2,140" fill="#faf9f7" stroke="#d7d6d1" strokeWidth={edge} />
-          <polygon points="75.5,117 177.7,176 177.7,183 75.5,124" fill="#f4f3f0" stroke="#d7d6d1" strokeWidth={edge} />
-          <polygon points="150,74 252.2,133 177.7,176 75.5,117" fill="#ffffff" stroke="#d7d6d1" strokeWidth={edge} />
-          <g stroke="#2444e5" strokeWidth={compact ? 2.4 : 1.8}>
-            {bars.map(([x, top, bottom]) => (
-              <line key={x} x1={x} y1={top} x2={x} y2={bottom} />
-            ))}
-          </g>
-        </motion.g>
+    <div className={className} aria-hidden="true">
+      <div className="overflow-hidden rounded-[10px] border border-line bg-white">
+        {/* title bar */}
+        <div className="flex h-9 items-center justify-between gap-2 border-b border-line bg-mist px-2.5">
+          <div className="flex min-w-0 items-center gap-2">
+            <span className="flex shrink-0 gap-1">
+              <span className="h-[6px] w-[6px] rounded-full bg-line-strong" />
+              <span className="h-[6px] w-[6px] rounded-full bg-line-strong" />
+              <span className="h-[6px] w-[6px] rounded-full bg-line-strong" />
+            </span>
+            <span className="truncate font-mono text-[10px] text-muted">~/notes/{NOTE}</span>
+          </div>
+          <span className="flex shrink-0 items-center gap-1.5 rounded-full border border-accent-line bg-white py-[3px] pl-1.5 pr-2">
+            <span className="relative flex h-1.5 w-1.5">
+              <span className="absolute inset-0 rounded-full bg-accent" />
+              {!reduced && (
+                <motion.span
+                  className="absolute inset-0 rounded-full bg-accent/40"
+                  animate={{ opacity: [0.7, 0, 0.7], scale: [1, 2.6, 1] }}
+                  transition={{ duration: 1.8, repeat: Infinity, ease: "easeInOut" }}
+                />
+              )}
+            </span>
+            <span className="font-mono text-[9px] uppercase tracking-[0.13em] text-body">rec</span>
+          </span>
+        </div>
 
-        <motion.g
-          animate={reduced ? undefined : { y: [0, -3, 0] }}
-          transition={reduced ? undefined : { duration: 11, repeat: Infinity, ease: "easeInOut" }}
-        >
-          <polygon points="424.2,155 349.7,198 349.7,205 424.2,162" fill="#faf9f7" stroke="#d7d6d1" strokeWidth={edge} />
-          <polygon points="247.5,139 349.7,198 349.7,205 247.5,146" fill="#f4f3f0" stroke="#d7d6d1" strokeWidth={edge} />
-          <polygon points="322,96 424.2,155 349.7,198 247.5,139" fill="#ffffff" stroke="#d7d6d1" strokeWidth={edge} />
-          <g stroke="#cfcdc7" strokeWidth={compact ? 1.6 : 1.4}>
-            {lines.map((d) => (
-              <path key={d} d={d} />
-            ))}
-          </g>
-          <path d="M320.3 111L394.7 154" stroke="#0b0c0e" strokeWidth={compact ? 2.2 : 1.8} />
-        </motion.g>
-      </svg>
-    </motion.div>
+        <div className={compact ? "" : "grid grid-cols-[124px_minmax(0,1fr)]"}>
+          {/* note list */}
+          {!compact && (
+            <div className="border-r border-line">
+              <p className="px-2 pb-1 pt-2 font-mono text-[8.5px] uppercase tracking-[0.15em] text-muted">notes</p>
+              <ul>
+                {ROWS.map((row, index) => (
+                  <li
+                    key={row}
+                    className={`truncate border-l-2 py-[5px] pl-1.5 pr-2 font-mono text-[9px] ${
+                      index === 0 ? "border-accent bg-accent-soft text-ink" : "border-transparent text-muted"
+                    }`}
+                  >
+                    {row}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          {/* capture */}
+          <div className="px-2.5 py-2">
+            <div className="flex items-center gap-2">
+              <Waveform active className="h-8 min-w-0 flex-1" />
+              <span className="shrink-0 font-mono text-[10px] tabular-nums text-ink">{clock}</span>
+            </div>
+            <div className="mt-1.5 space-y-[3px]">
+              {lines.map((line) => (
+                <p key={line.at} className="flex min-w-0 gap-1.5 font-mono text-[9px] leading-[1.5]">
+                  <span className="shrink-0 text-muted">{line.at}</span>
+                  <span className="truncate text-body">{line.text}</span>
+                </p>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        {/* output */}
+        <div className="flex items-center justify-between gap-2 border-t border-line px-2.5 py-[6px]">
+          <span className={`truncate font-mono text-muted ${compact ? "text-[8.5px]" : "text-[9px]"}`}>{OUT_PATH}</span>
+          <span className={`flex shrink-0 items-center gap-1 font-mono text-ink ${compact ? "text-[8.5px]" : "text-[9px]"}`}>
+            <svg viewBox="0 0 10 10" fill="none" className="h-[9px] w-[9px]">
+              <path d="M1.6 5.3 3.9 7.6 8.4 2.6" stroke="#2444e5" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+            committed
+          </span>
+        </div>
+      </div>
+    </div>
   );
 }
-
