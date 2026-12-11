@@ -8,6 +8,7 @@ import { clock, presetTranscript, structureTranscript } from "@/lib/capture";
 import { renderMarkdown, renderNote } from "@/lib/markdown";
 import { useSound } from "@/lib/sound";
 import { CopyButton } from "./ui/copy-button";
+import { AudioPlayer } from "./ui/audio-player";
 import { LiveWaveform } from "./ui/live-waveform";
 import { Reveal } from "./ui/reveal";
 import { SectionHead } from "./ui/section-head";
@@ -43,6 +44,7 @@ function CaptureSpecimen({ template }: { template: ModeId }) {
   const [said, setSaid] = useState("");
   const [interim, setInterim] = useState("");
   const [note, setNote] = useState<string | null>(null);
+  const [blocked, setBlocked] = useState(false);
   const [markdown, setMarkdown] = useState<string | null>(null);
   const [speechReady, setSpeechReady] = useState<boolean | null>(null);
 
@@ -57,24 +59,39 @@ function CaptureSpecimen({ template }: { template: ModeId }) {
   const interimRef = useRef("");
   const statusRef = useRef<Status>("idle");
   const templateRef = useRef(template);
+
+  // Press bookkeeping. The button owns the whole gesture: the pointer is
+  // captured on the way down, the press ends on pointerup or pointercancel even
+  // if the pointer left the button, and a press that ends before the mic opens
+  // still has to finish somewhere.
+  const wantRef = useRef(false);
+  const pressAtRef = useRef(0);
+  const wasRecordingRef = useRef(false);
+  const pointerRef = useRef<number | null>(null);
+  const suppressClickRef = useRef(false);
+  const earlyRef = useRef(false);
   const { play } = useSound();
 
   statusRef.current = status;
   templateRef.current = template;
 
+  const mode = getMode(template);
+
   useEffect(() => {
     setSpeechReady(Boolean(recognitionCtor()));
   }, []);
 
-  const fallback = useCallback((message: string) => {
-    const mode = getMode(templateRef.current);
-    finalRef.current = presetTranscript(mode.id);
+  const fallback = useCallback((message: string, denied = false) => {
+    const current = getMode(templateRef.current);
+    finalRef.current = presetTranscript(current.id);
     interimRef.current = "";
     setSaid(finalRef.current);
     setInterim("");
-    setMarkdown(renderMarkdown(mode));
+    setMarkdown(renderMarkdown(current));
     setNote(message);
+    setBlocked(denied);
     setStatus("done");
+    statusRef.current = "done";
   }, []);
 
   const stopRecognition = useCallback(() => {
@@ -161,16 +178,23 @@ function CaptureSpecimen({ template }: { template: ModeId }) {
     if (statusRef.current !== "recording") return;
     cancelAnimationFrame(rafRef.current);
     stopRecognition();
+    statusRef.current = "done";
     setStatus("done");
     setLevels(IDLE_LEVELS);
     const text = `${finalRef.current} ${interimRef.current}`.trim();
-    const mode = getMode(templateRef.current);
+    const current = getMode(templateRef.current);
     if (text) {
-      const structured = structureTranscript(text, mode);
+      const structured = structureTranscript(text, current);
       setSaid(text);
       setInterim("");
-      setMarkdown(structured ? renderNote(structured) : renderMarkdown(mode));
+      setMarkdown(structured ? renderNote(structured) : renderMarkdown(current));
       setNote(null);
+      setBlocked(false);
+      return;
+    }
+    if (earlyRef.current) {
+      earlyRef.current = false;
+      fallback("The mic did not open before you let go, so here is the recorded example.");
       return;
     }
     fallback(
@@ -184,10 +208,12 @@ function CaptureSpecimen({ template }: { template: ModeId }) {
     if (statusRef.current === "recording" || statusRef.current === "starting") return;
     setMarkdown(null);
     setNote(null);
+    setBlocked(false);
     setSaid("");
     setInterim("");
     setMs(0);
     setLevels(IDLE_LEVELS);
+    statusRef.current = "starting";
     setStatus("starting");
     play("tap");
 
@@ -198,12 +224,17 @@ function CaptureSpecimen({ template }: { template: ModeId }) {
         stream = await navigator.mediaDevices.getUserMedia({ audio: true });
         streamRef.current = stream;
       } catch (error) {
+        const name = error instanceof Error ? error.name : "";
+        wantRef.current = false;
+        statusRef.current = "idle";
         setStatus("idle");
-        const name = error instanceof DOMException ? error.name : "";
         fallback(
-          name === "NotAllowedError" || name === "SecurityError"
-            ? "Microphone blocked. Allow it in the address bar, then hold again. This is the recorded example."
-            : "No microphone available here. This is the recorded example.",
+          name === "NotAllowedError" || name === "SecurityError" || name === "PermissionDeniedError"
+            ? "Microphone blocked. Allow it in the address bar, then press again. Meanwhile this is the recorded example."
+            : name === "NotFoundError" || name === "DevicesNotFoundError" || name === "OverconstrainedError" || name === "no-media"
+              ? "No microphone found on this device, so this is the recorded example."
+              : "The microphone could not be opened, so this is the recorded example.",
+          true,
         );
         return;
       }
@@ -228,10 +259,63 @@ function CaptureSpecimen({ template }: { template: ModeId }) {
 
     startRef.current = performance.now();
     secondRef.current = -1;
+    statusRef.current = "recording";
     setStatus("recording");
     startRecognition();
     rafRef.current = requestAnimationFrame(tick);
-  }, [fallback, play, startRecognition, tick]);
+
+    // Released while the mic was still opening: end it now instead of leaving
+    // a recording running that nobody asked for.
+    if (!wantRef.current) {
+      earlyRef.current = true;
+      stop();
+    }
+  }, [fallback, play, startRecognition, stop, tick]);
+
+  // A press ends on pointerup or pointercancel wherever the pointer is, so a
+  // fast release, a drag off the button, or a lost capture all land here.
+  const endPress = useCallback(() => {
+    if (pointerRef.current === null) return;
+    pointerRef.current = null;
+    suppressClickRef.current = true;
+    const held = performance.now() - pressAtRef.current;
+    const wasRecording = wasRecordingRef.current;
+    wasRecordingRef.current = false;
+    // A tap starts the recording and leaves it running; a hold stops on release.
+    if (!wasRecording && held < 250) return;
+    wantRef.current = false;
+    stop();
+  }, [stop]);
+
+  const endKeyPress = useCallback(() => {
+    suppressClickRef.current = true;
+    const held = performance.now() - pressAtRef.current;
+    const wasRecording = wasRecordingRef.current;
+    wasRecordingRef.current = false;
+    if (!wasRecording && held < 250) return;
+    wantRef.current = false;
+    stop();
+  }, [stop]);
+
+  useEffect(() => {
+    const onUp = () => endPress();
+    window.addEventListener("pointerup", onUp);
+    window.addEventListener("pointercancel", onUp);
+    return () => {
+      window.removeEventListener("pointerup", onUp);
+      window.removeEventListener("pointercancel", onUp);
+    };
+  }, [endPress]);
+
+  // Nothing should be able to leave the card recording forever.
+  useEffect(() => {
+    if (status !== "recording") return;
+    const id = window.setTimeout(() => {
+      wantRef.current = false;
+      stop();
+    }, 120000);
+    return () => window.clearTimeout(id);
+  }, [status, stop]);
 
   useEffect(
     () => () => {
@@ -245,7 +329,7 @@ function CaptureSpecimen({ template }: { template: ModeId }) {
 
   const recording = status === "recording";
   const busy = status === "starting";
-  const label = recording ? "Release to stop" : busy ? "Opening the mic…" : markdown ? "Hold to record again" : "Hold to record";
+  const label = recording ? "Release to stop" : busy ? "Opening the mic…" : markdown ? "Record again" : "Hold to record";
 
   return (
     <div className="rounded-[10px] bg-mist p-4">
@@ -256,14 +340,10 @@ function CaptureSpecimen({ template }: { template: ModeId }) {
         </span>
       </div>
 
-      {markdown ? (
-        <div className="mt-4 rounded-[7px] bg-white p-3">
-          <pre className="max-h-[128px] overflow-hidden whitespace-pre-wrap break-words font-mono text-[10px] leading-[1.7] text-body">
-            {markdown}
-          </pre>
-        </div>
+      {recording ? (
+        <LiveWaveform levels={levels} active className="mt-4" />
       ) : (
-        <LiveWaveform levels={levels} active={recording} className="mt-4" />
+        <AudioPlayer key={mode.file} file={mode.file} duration={mode.duration} className="mt-4" />
       )}
 
       {recording || said || interim ? (
@@ -275,26 +355,59 @@ function CaptureSpecimen({ template }: { template: ModeId }) {
         </p>
       ) : (
         <p className="mt-3 min-h-[18px] text-[12px] leading-[1.55] text-muted">
-          {speechReady === false ? "Hold to capture audio. This browser has no live speech recognition." : "Hold the button and speak."}
+          {speechReady === false ? "Hold the button to capture audio. This browser has no live speech recognition." : "Hold the button and speak, or tap once to start and again to stop."}
         </p>
       )}
 
       <button
         type="button"
-        onPointerDown={() => void start()}
-        onPointerUp={stop}
-        onPointerLeave={stop}
-        onPointerCancel={stop}
+        onPointerDown={(event) => {
+          if (event.pointerType === "mouse" && event.button !== 0) return;
+          try {
+            event.currentTarget.setPointerCapture(event.pointerId);
+          } catch {
+            /* capture is a bonus; the window listener still ends the press */
+          }
+          pointerRef.current = event.pointerId;
+          pressAtRef.current = performance.now();
+          wasRecordingRef.current = statusRef.current === "recording";
+          wantRef.current = true;
+          if (!wasRecordingRef.current) void start();
+        }}
+        onPointerUp={endPress}
+        onPointerCancel={endPress}
+        onClick={() => {
+          if (suppressClickRef.current) {
+            suppressClickRef.current = false;
+            return;
+          }
+          // A click with no pointer sequence in front of it (assistive tech, an
+          // odd input device) still toggles, so the button never does nothing.
+          if (statusRef.current === "recording") {
+            wantRef.current = false;
+            stop();
+            return;
+          }
+          wantRef.current = true;
+          void start();
+        }}
+        onContextMenu={(event) => event.preventDefault()}
         onKeyDown={(event) => {
           if (event.key !== " " && event.key !== "Enter") return;
           event.preventDefault();
-          if (!event.repeat) void start();
+          if (event.repeat) return;
+          pressAtRef.current = performance.now();
+          wasRecordingRef.current = statusRef.current === "recording";
+          wantRef.current = true;
+          if (!wasRecordingRef.current) void start();
         }}
         onKeyUp={(event) => {
-          if (event.key === " " || event.key === "Enter") stop();
+          if (event.key !== " " && event.key !== "Enter") return;
+          event.preventDefault();
+          endKeyPress();
         }}
         aria-pressed={recording}
-        className={`mt-4 inline-flex h-9 w-full select-none items-center justify-center gap-2 rounded-[7px] border text-[12.5px] font-medium transition-colors duration-200 ${
+        className={`mt-4 inline-flex h-9 w-full touch-none select-none items-center justify-center gap-2 rounded-[7px] border text-[12.5px] font-medium transition-colors duration-200 ${
           recording ? "border-accent-line bg-accent-soft text-accent" : "border-line bg-white text-body hover:border-line-strong hover:text-ink"
         }`}
       >
@@ -309,7 +422,23 @@ function CaptureSpecimen({ template }: { template: ModeId }) {
         </div>
       ) : null}
 
-      {note ? <p className="mt-2.5 text-[11.5px] leading-[1.5] text-muted">{note}</p> : null}
+      {markdown ? (
+        <div className="mt-2.5 rounded-[7px] bg-white p-3">
+          <pre className="max-h-[128px] overflow-hidden whitespace-pre-wrap break-words font-mono text-[10px] leading-[1.7] text-body">
+            {markdown}
+          </pre>
+        </div>
+      ) : null}
+
+      {note ? (
+        <p
+          className={`mt-2.5 rounded-[6px] px-2 py-1.5 text-[11.5px] leading-[1.5] ${
+            blocked ? "border border-accent-line bg-accent-soft text-ink" : "text-muted"
+          }`}
+        >
+          {note}
+        </p>
+      ) : null}
     </div>
   );
 }
@@ -455,4 +584,3 @@ export function Workflow() {
     </section>
   );
 }
-

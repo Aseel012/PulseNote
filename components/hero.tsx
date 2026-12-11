@@ -10,7 +10,7 @@ import { NoteList } from "./note-list";
 import { IsoHero } from "./ui/iso-hero";
 import { MarkdownBlock } from "./ui/markdown-block";
 import { Reveal } from "./ui/reveal";
-import { Waveform } from "./ui/waveform";
+import { AudioPlayer } from "./ui/audio-player";
 
 const FADE = { duration: 0.22, ease: [0.22, 1, 0.36, 1] as const };
 
@@ -89,7 +89,7 @@ export function Hero() {
                 <span className="label">transcript</span>
                 <span className="num text-[10.5px] text-muted">{note.duration}</span>
               </div>
-              <Waveform active className="mt-4" />
+              <AudioPlayer key={note.file} file={note.file} duration={note.duration} className="mt-4" />
               <AnimatePresence mode="wait" initial={false}>
                 <motion.ul
                   key={note.file}
@@ -126,4 +126,3 @@ export function Hero() {
     </section>
   );
 }
-

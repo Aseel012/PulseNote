@@ -10,7 +10,7 @@ import { CopyButton } from "./ui/copy-button";
 import { MarkdownBlock } from "./ui/markdown-block";
 import { Reveal } from "./ui/reveal";
 import { SectionHead } from "./ui/section-head";
-import { Waveform } from "./ui/waveform";
+import { AudioPlayer } from "./ui/audio-player";
 
 const LINE_INTERVAL = 820;
 
@@ -130,7 +130,7 @@ export function Demo() {
                 <span className="label">transcript</span>
                 <span className="num text-[10.5px] text-muted">{mode.duration}</span>
               </div>
-              <Waveform active={recording} className="mt-4" />
+              <AudioPlayer key={mode.id} file={mode.file} duration={mode.duration} className="mt-4" />
               <ul className="mt-5 min-h-[132px] space-y-3.5">
                 {mode.transcript.map((line, index) => (
                   <motion.li
@@ -176,4 +176,3 @@ export function Demo() {
     </section>
   );
 }
-
