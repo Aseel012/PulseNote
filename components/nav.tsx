@@ -1,3 +1,4 @@
+
 "use client";
 
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
@@ -8,6 +9,9 @@ import { DownloadButton } from "./ui/download-button";
 import { LogoMark } from "./ui/logo";
 import { DirectionFill } from "./ui/direction-fill";
 import { SoundToggle } from "./ui/sound-toggle";
+
+// Drawer curve: fast out, settles without overshoot.
+const DRAWER_EASE = [0.32, 0.72, 0, 1] as const;
 
 export function Nav() {
   const [scrolled, setScrolled] = useState(false);
@@ -22,19 +26,34 @@ export function Nav() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
+  // The drawer owns the screen while it is open: Escape closes it, the page
+  // behind it cannot scroll, and growing past the desktop breakpoint closes it.
   useEffect(() => {
     if (!menuOpen) return;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") setMenuOpen(false);
     };
+    const desktop = window.matchMedia("(min-width: 1024px)");
+    const onDesktop = () => {
+      if (desktop.matches) setMenuOpen(false);
+    };
+
     document.addEventListener("keydown", onKeyDown);
-    return () => document.removeEventListener("keydown", onKeyDown);
+    desktop.addEventListener("change", onDesktop);
+    return () => {
+      document.removeEventListener("keydown", onKeyDown);
+      desktop.removeEventListener("change", onDesktop);
+      document.body.style.overflow = previous;
+    };
   }, [menuOpen]);
 
   return (
     <header className="sticky top-0 z-50">
       <div
-        className={`border-b bg-white/85 backdrop-blur-md transition-colors duration-300 ${
+        className={`relative z-[60] border-b bg-white/85 backdrop-blur-md transition-colors duration-300 ${
           scrolled || menuOpen ? "border-line" : "border-transparent"
         }`}
       >
@@ -86,30 +105,64 @@ export function Nav() {
         </div>
       </div>
 
-      <AnimatePresence initial={false}>
+      {/* Backdrop and drawer sit under the header, so the close control stays in
+          the header where it already is. */}
+      <AnimatePresence>
+        {menuOpen ? (
+          <motion.button
+            key="backdrop"
+            type="button"
+            aria-label="Close menu"
+            onClick={() => setMenuOpen(false)}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: reduced ? 0 : 0.2 }}
+            className="fixed inset-0 z-40 cursor-default bg-ink/25 backdrop-blur-[2px] lg:hidden"
+          />
+        ) : null}
+      </AnimatePresence>
+
+      <AnimatePresence>
         {menuOpen ? (
           <motion.div
+            key="drawer"
             id="mobile-nav"
-            initial={reduced ? false : { height: 0, opacity: 0 }}
-            animate={{ height: "auto", opacity: 1 }}
-            exit={reduced ? { opacity: 0 } : { height: 0, opacity: 0 }}
-            transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-            className="overflow-hidden border-b border-line bg-white lg:hidden"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Menu"
+            initial={reduced ? { opacity: 0 } : { x: "100%" }}
+            animate={reduced ? { opacity: 1 } : { x: 0 }}
+            exit={reduced ? { opacity: 0 } : { x: "100%" }}
+            transition={{ duration: reduced ? 0 : 0.34, ease: DRAWER_EASE }}
+            className="fixed inset-y-0 right-0 z-[45] flex w-[86vw] max-w-[320px] flex-col border-l border-line bg-white pt-16 lg:hidden"
           >
-            <nav aria-label="Sections" className="shell flex flex-col py-2">
-              {NAV_LINKS.map((link) => (
-                <a
+            <nav aria-label="Sections" className="flex flex-col px-5 pb-6 pt-2">
+              {NAV_LINKS.map((link, index) => (
+                <motion.a
                   key={link.href}
                   href={link.href}
                   onClick={() => setMenuOpen(false)}
-                  className="border-b border-line/70 py-3 text-[15px] text-body last:border-b-0 hover:text-ink active:text-ink"
+                  initial={reduced ? false : { opacity: 0, x: 14 }}
+                  animate={reduced ? undefined : { opacity: 1, x: 0 }}
+                  transition={{ duration: 0.24, delay: reduced ? 0 : 0.08 + index * 0.045, ease: [0.22, 1, 0.36, 1] }}
+                  className="border-b border-line/70 py-3.5 text-[15px] text-body last:border-b-0 hover:text-ink active:text-ink"
                 >
                   {link.label}
-                </a>
+                </motion.a>
               ))}
-              <div className="pt-3 pb-2">
+              <motion.div
+                initial={reduced ? false : { opacity: 0, x: 14 }}
+                animate={reduced ? undefined : { opacity: 1, x: 0 }}
+                transition={{
+                  duration: 0.24,
+                  delay: reduced ? 0 : 0.08 + NAV_LINKS.length * 0.045,
+                  ease: [0.22, 1, 0.36, 1],
+                }}
+                className="pt-5"
+              >
                 <DownloadButton />
-              </div>
+              </motion.div>
             </nav>
           </motion.div>
         ) : null}
@@ -117,4 +170,3 @@ export function Nav() {
     </header>
   );
 }
-
