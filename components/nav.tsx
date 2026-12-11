@@ -1,4 +1,3 @@
-
 "use client";
 
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
@@ -53,8 +52,10 @@ export function Nav() {
   return (
     <header className="sticky top-0 z-50">
       <div
-        className={`relative z-[60] border-b bg-white/85 backdrop-blur-md transition-colors duration-300 ${
-          scrolled || menuOpen ? "border-line" : "border-transparent"
+        className={`relative z-[60] border-b bg-white/85 backdrop-blur-md transition-[border-color,box-shadow] duration-200 ease-out ${
+          scrolled || menuOpen
+            ? "border-line shadow-[0_1px_2px_rgba(11,12,14,0.05),0_8px_24px_-14px_rgba(11,12,14,0.30)]"
+            : "border-transparent shadow-none"
         }`}
       >
         <div className="shell flex h-16 items-center justify-between gap-4">
