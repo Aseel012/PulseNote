@@ -89,3 +89,42 @@ export const DEFAULT_MODE: ModeId = "standup";
 export function getMode(id: ModeId): NoteMode {
   return MODES.find((mode) => mode.id === id) ?? MODES[0];
 }
+
+export interface NoteFile {
+  file: string;
+  duration: string;
+  title: string;
+  transcript: TranscriptLine[];
+  sections: NoteSection[];
+}
+
+const fromMode = (mode: NoteMode): NoteFile => ({
+  file: mode.file,
+  duration: mode.duration,
+  title: mode.title,
+  transcript: mode.transcript,
+  sections: mode.sections,
+});
+
+/** The four notes in the app frame. Each one is a different note, not a rerun. */
+export const NOTEBOOK: NoteFile[] = [
+  fromMode(MODES[0]),
+  fromMode(MODES[1]),
+  fromMode(MODES[2]),
+  {
+    file: "1-1-priya.md",
+    duration: "0:58",
+    title: "1-1 — Priya, Wed 9 Dec 2026",
+    transcript: [
+      { at: "00:05", text: "One on one with Priya. She shipped the exporter fix, and review latency is down to a day." },
+      { at: "00:24", text: "Her ask: batch the review pings before lunch instead of one at a time through the morning." },
+      { at: "00:43", text: "Next: she takes the schema migration, I keep the templates, and we pair on Thursday." },
+    ],
+    sections: [
+      { heading: "Wins", lines: ["- Exporter fix shipped", "- Review latency down to a day"] },
+      { heading: "Asks", lines: ["- Batch review pings before lunch", "- Own the schema migration"] },
+      { heading: "Next", lines: ["- Pair Thursday on the templates", "- Revisit the queue split at the next 1-1"] },
+    ],
+  },
+];
+

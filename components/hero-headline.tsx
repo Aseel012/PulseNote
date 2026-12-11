@@ -9,14 +9,24 @@ const LINE_ONE = ["Talk", "for", "a", "minute."];
 const LINE_TWO = ["Commit", "a"];
 const PHRASE = ["clean", "note"];
 
-const HANDLES = [
-  "-left-[2.5px] -top-[2.5px]",
-  "-right-[2.5px] -top-[2.5px]",
-  "-left-[2.5px] -bottom-[2.5px]",
-  "-right-[2.5px] -bottom-[2.5px]",
-];
-
 const EASE = "cubic-bezier(0.22, 1, 0.36, 1)";
+const ZERO: Box = { x: 0, y: 0, w: 0, h: 0 };
+const CORNERS = [
+  [0, 0],
+  [1, 0],
+  [0, 1],
+  [1, 1],
+] as const;
+
+// translate + scale from a 1px anchor: the frame changes position and size
+// without a single layout property, and a 1px edge stays a 1px edge because
+// only its length is scaled.
+const place = (x: number, y: number, sx = 1, sy = 1) => `translate3d(${x}px, ${y}px, 0) scale(${sx}, ${sy})`;
+
+const EDGE = "absolute left-0 top-0 h-px w-px origin-top-left bg-accent will-change-transform";
+const HANDLE = "absolute left-0 top-0 h-[5px] w-[5px] border border-accent bg-white will-change-transform";
+const CHIP =
+  "num absolute left-0 top-0 inline-flex h-[15px] w-[54px] items-center justify-center whitespace-nowrap rounded-[3px] border border-accent bg-white text-[9.5px] leading-none tracking-normal text-accent will-change-transform";
 
 export function HeroHeadline() {
   const reduced = useReducedMotion();
@@ -77,12 +87,20 @@ export function HeroHeadline() {
     setVisible(true);
   };
 
-  const geoTransition =
-    visible && had.current
-      ? `transform 170ms ${EASE}, width 170ms ${EASE}, height 170ms ${EASE}, opacity 110ms linear`
-      : visible
-        ? "opacity 110ms linear"
-        : "opacity 130ms linear";
+  const frame = geo ?? ZERO;
+  // Geometry is set in one commit; only transform and opacity are eased. The
+  // first appearance after a fresh measure just fades in where it lands.
+  const moveTransition = reduced ? "none" : visible && had.current ? `transform 200ms ${EASE}` : "none";
+  const fadeTransition = reduced ? "none" : visible ? "opacity 110ms linear" : "opacity 130ms linear";
+
+  const edges = [
+    { key: "top", x: frame.x, y: frame.y, sx: frame.w, sy: 1 },
+    { key: "bottom", x: frame.x, y: frame.y + frame.h - 1, sx: frame.w, sy: 1 },
+    { key: "left", x: frame.x, y: frame.y, sx: 1, sy: frame.h },
+    { key: "right", x: frame.x + frame.w - 1, y: frame.y, sx: 1, sy: frame.h },
+  ];
+
+  const corners = CORNERS.map(([cx, cy]) => [frame.x + cx * frame.w, frame.y + cy * frame.h] as const);
 
   return (
     <motion.h1
@@ -93,7 +111,7 @@ export function HeroHeadline() {
       onPointerEnter={measure}
       onPointerMove={onMove}
       onPointerLeave={() => setVisible(false)}
-      className="relative max-w-[15ch] text-[clamp(2.65rem,7.4vw,4.85rem)] font-semibold leading-[0.97] tracking-[-0.042em] text-ink"
+      className="relative max-w-[15ch] text-[clamp(1.7rem,8.5vw,2.6rem)] font-semibold leading-[0.92] tracking-[-0.028em] text-ink sm:text-[clamp(2.6rem,6.5vw,4.3rem)]"
     >
       {LINE_ONE.map((word, i) => (
         <span key={word}>
@@ -120,6 +138,7 @@ export function HeroHeadline() {
               {i < PHRASE.length - 1 ? " " : null}
             </span>
           ))}
+          .
           <motion.span
             aria-hidden="true"
             initial={reduced ? false : { scaleX: 0 }}
@@ -128,29 +147,24 @@ export function HeroHeadline() {
             className="absolute inset-x-0 -bottom-1 h-[2px] origin-left bg-accent sm:-bottom-1.5"
           />
         </span>
-        .
       </span>
 
       <span
         aria-hidden="true"
-        style={{
-          transform: `translate3d(${geo ? geo.x : 0}px, ${geo ? geo.y : 0}px, 0)`,
-          width: geo ? geo.w : 0,
-          height: geo ? geo.h : 0,
-          opacity: visible ? 1 : 0,
-          transition: reduced ? "none" : geoTransition,
-        }}
-        className="pointer-events-none absolute left-0 top-0 z-20 select-none border border-accent will-change-transform"
+        className="pointer-events-none absolute inset-0 z-20 select-none"
+        style={{ opacity: visible ? 1 : 0, transition: fadeTransition }}
       >
-        {HANDLES.map((pos) => (
-          <span key={pos} className={`absolute h-[5px] w-[5px] border border-accent bg-white ${pos}`} />
+        {edges.map((edge) => (
+          <span key={edge.key} className={EDGE} style={{ transform: place(edge.x, edge.y, edge.sx, edge.sy), transition: moveTransition }} />
         ))}
-        {geo ? (
-          <span className="num absolute -bottom-[26px] left-0 inline-flex h-[15px] items-center whitespace-nowrap rounded-[3px] border border-accent bg-white px-[3px] text-[9.5px] leading-none tracking-normal text-accent">
-            {Math.round(geo.w)} × {Math.round(geo.h)}
-          </span>
-        ) : null}
+        {corners.map(([x, y], i) => (
+          <span key={i} className={HANDLE} style={{ transform: place(x - 2.5, y - 2.5), transition: moveTransition }} />
+        ))}
+        <span className={CHIP} style={{ transform: place(frame.x, frame.y + frame.h + 11), transition: moveTransition }}>
+          {Math.round(frame.w)} × {Math.round(frame.h)}
+        </span>
       </span>
     </motion.h1>
   );
 }
+

@@ -10,6 +10,39 @@ import { SectionHead } from "./ui/section-head";
 
 type Cycle = "monthly" | "yearly";
 
+type Cell = boolean | string;
+
+const MATRIX: { label: string; free: Cell; pro: Cell }[] = [
+  { label: "On-device transcription", free: true, pro: true },
+  { label: "Unlimited notes", free: true, pro: true },
+  { label: "No account needed", free: true, pro: true },
+  { label: "Built-in templates: standup, bug, decision", free: true, pro: true },
+  { label: "Custom templates and front matter", free: false, pro: true },
+  { label: "CLI and global shortcut", free: true, pro: true },
+  { label: "Markdown and clipboard export", free: true, pro: true },
+  { label: "Git commits and Obsidian sync", free: false, pro: true },
+  { label: "Audio kept beside each note", free: false, pro: true },
+  { label: "Machines", free: "1 machine", pro: "Every machine" },
+  { label: "Priority fixes", free: false, pro: true },
+];
+
+function Tick() {
+  return (
+    <span className="inline-flex items-center justify-center text-accent">
+      <svg viewBox="0 0 16 16" fill="none" className="h-3.5 w-3.5" aria-hidden="true">
+        <path d="M3.2 8.4 6.4 11.6 12.8 4.9" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+      <span className="sr-only">Included</span>
+    </span>
+  );
+}
+
+function CellValue({ value }: { value: Cell }) {
+  if (value === true) return <Tick />;
+  if (value === false) return <span className="text-muted">–</span>;
+  return <span className="text-[12.5px] text-body">{value}</span>;
+}
+
 export function Pricing() {
   const [cycle, setCycle] = useState<Cycle>("monthly");
   const { play } = useSound();
@@ -27,11 +60,7 @@ export function Pricing() {
       />
 
       <Reveal className="mt-8">
-        <div
-          className="inline-flex gap-1 rounded-[8px] border border-line bg-mist p-1"
-          role="group"
-          aria-label="Billing period"
-        >
+        <div className="inline-flex gap-1 rounded-[8px] border border-line bg-mist p-1" role="group" aria-label="Billing period">
           {(["monthly", "yearly"] as const).map((option) => (
             <button
               key={option}
@@ -41,7 +70,7 @@ export function Pricing() {
                 play("tap");
               }}
               aria-pressed={cycle === option}
-              className={`relative rounded-[6px] px-3 py-1.5 text-[12.5px] font-medium capitalize transition-colors duration-200 ${
+              className={`press relative rounded-[6px] px-3 py-1.5 text-[12.5px] font-medium capitalize ${
                 cycle === option ? "text-ink" : "text-muted hover:text-body"
               }`}
             >
@@ -64,27 +93,27 @@ export function Pricing() {
       <div className="mt-6 grid gap-4 sm:grid-cols-2">
         {PLANS.map((plan, index) => {
           const pro = plan.id === "pro";
+          const amount = plan.price[cycle].replace("$", "");
+          // Only show a struck price where one really existed: the monthly rate
+          // behind the yearly discount. Free never had a former price.
+          const former = pro && cycle === "yearly" ? plan.price.monthly.replace("$", "") : null;
+          const terms = pro
+            ? cycle === "yearly"
+              ? "Billed $72 a year. Cancel in the app."
+              : "Billed monthly. Cancel in the app."
+            : "Free forever. No card, no account.";
           return (
             <Reveal key={plan.id} delay={index * 0.05}>
-              <div
-                className={`flex h-full flex-col rounded-[12px] border p-6 ${
-                  pro ? "border-accent-line bg-white shadow-frame" : "border-line bg-white"
-                }`}
-              >
-                <div className="flex items-baseline justify-between gap-3">
-                  <h3 className="text-[15px] font-medium text-ink">{plan.name}</h3>
-                  {pro ? (
-                    <span className="rounded-[5px] border border-accent-line bg-accent-soft px-1.5 py-0.5 font-mono text-[9.5px] uppercase tracking-[0.12em] text-accent">
-                      recommended
+              <div className={`lift flex h-full flex-col rounded-[14px] border border-line p-6 sm:p-8 ${pro ? "bg-mist" : "bg-white"}`}>
+                <h3 className="text-[17px] font-medium tracking-[-0.01em] text-ink">{plan.name}</h3>
+                <p className="mt-1.5 text-[13px] leading-[1.5] text-muted">{plan.pitch}</p>
+
+                <div className="mt-7 flex flex-wrap items-baseline gap-x-2 gap-y-1">
+                  {former ? (
+                    <span className="num text-[20px] font-medium leading-none text-muted/70 line-through" aria-hidden="true">
+                      ${former}
                     </span>
                   ) : null}
-                </div>
-                <p className="mt-1 text-[12.5px] text-muted">{plan.pitch}</p>
-
-                <div className="mt-6 flex items-end gap-1">
-                  <span className="num pb-1.5 text-[18px] leading-none text-muted" aria-hidden="true">
-                    $
-                  </span>
                   <AnimatePresence mode="wait" initial={false}>
                     <motion.span
                       key={`${plan.id}-${cycle}`}
@@ -92,41 +121,70 @@ export function Pricing() {
                       animate={{ opacity: 1, y: 0 }}
                       exit={{ opacity: 0, y: -6 }}
                       transition={{ duration: 0.16 }}
-                      className="num text-[44px] font-medium leading-none tracking-[-0.02em] text-ink"
+                      className="num text-[40px] font-medium leading-none tracking-[-0.02em] text-ink"
                     >
-                      {plan.price[cycle].replace("$", "")}
+                      ${amount}
                     </motion.span>
                   </AnimatePresence>
-                  <span className="pb-1 font-mono text-[10.5px] text-muted">
-                    {plan.price[cycle] === "$0" ? plan.cadence : "/ month"}
-                  </span>
+                  <span className="text-[13px] text-muted">{plan.price[cycle] === "$0" ? plan.cadence : "/ month"}</span>
                 </div>
-                <p className="mt-1.5 h-4 font-mono text-[10px] text-muted">
-                  {pro && cycle === "yearly" ? "billed $72 a year" : pro ? "billed monthly" : "no expiry"}
-                </p>
+                <p className="mt-2 text-[12.5px] leading-[1.5] text-muted">{terms}</p>
 
-                <ul className="mt-6 space-y-2.5 border-t border-line pt-5">
+                <div className="mt-6">
+                  <DownloadButton tier={pro ? "pro" : "free"} variant={pro ? "primary" : "outline"} className="w-full [&>button]:w-full">
+                    {plan.cta}
+                  </DownloadButton>
+                </div>
+
+                <ul className="mt-7 border-t border-line">
                   {plan.points.map((point) => (
-                    <li key={point} className="flex gap-2.5 text-[13px] leading-[1.5] text-body">
-                      <span className="mt-[7px] h-px w-2.5 shrink-0 bg-accent" aria-hidden="true" />
+                    <li key={point} className="border-b border-line py-3 text-[13px] leading-[1.5] text-body">
                       {point}
                     </li>
                   ))}
                 </ul>
-
-                <div className="mt-auto pt-7">
-                  <DownloadButton tier={pro ? "pro" : "free"} variant={pro ? "primary" : "outline"} className="w-full [&>button]:w-full">
-                    {plan.cta}
-                  </DownloadButton>
-                  <p className="mt-3 font-mono text-[10px] text-muted">
-                    {pro ? (cycle === "yearly" ? "Billed $72 a year. Cancel in the app." : "Billed monthly. Cancel in the app.") : plan.note}
-                  </p>
-                </div>
               </div>
             </Reveal>
           );
         })}
       </div>
+
+      <Reveal className="mt-4">
+        <div className="overflow-hidden rounded-[14px] border border-line">
+          <table className="w-full border-collapse text-left">
+            <caption className="sr-only">What each plan includes</caption>
+            <thead>
+              <tr className="border-b border-line">
+                <th scope="col" className="px-5 py-3.5 text-[12px] font-medium text-muted sm:px-6">
+                  Feature
+                </th>
+                <th scope="col" className="w-[26%] px-3 py-3.5 text-center text-[12px] font-medium text-muted sm:px-4">
+                  Free
+                </th>
+                <th scope="col" className="w-[26%] px-3 py-3.5 text-center text-[12px] font-medium text-muted sm:px-4">
+                  Pro
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {MATRIX.map((row) => (
+                <tr key={row.label} className="border-b border-line last:border-b-0">
+                  <th scope="row" className="px-5 py-3.5 text-left text-[13px] font-normal leading-[1.45] text-body sm:px-6">
+                    {row.label}
+                  </th>
+                  <td className="px-3 py-3.5 text-center sm:px-4">
+                    <CellValue value={row.free} />
+                  </td>
+                  <td className="px-3 py-3.5 text-center sm:px-4">
+                    <CellValue value={row.pro} />
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </Reveal>
     </section>
   );
 }
+

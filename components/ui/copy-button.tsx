@@ -33,6 +33,7 @@ export function CopyButton({
     <motion.button
       type="button"
       layout
+      whileTap={{ scale: 0.97 }}
       onClick={async () => {
         const ok = await copyText(text);
         dispatch({ type: "result", ok });
@@ -98,3 +99,4 @@ export function CopyButton({
     </motion.button>
   );
 }
+

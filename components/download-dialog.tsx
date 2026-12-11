@@ -1,5 +1,6 @@
 "use client";
 
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useState } from "react";
 import { Modal } from "./ui/modal";
 import { CopyButton } from "./ui/copy-button";
@@ -12,9 +13,26 @@ const PLATFORMS = [
 
 type PlatformId = (typeof PLATFORMS)[number]["id"];
 
+const EASE = [0.22, 1, 0.36, 1] as const;
+
+const swap = {
+  enter: (direction: number) => ({ opacity: 0, x: direction * 10 }),
+  center: { opacity: 1, x: 0 },
+  exit: (direction: number) => ({ opacity: 0, x: direction * -10 }),
+};
+
 export function DownloadDialog({ open, tier, onClose }: { open: boolean; tier: "free" | "pro"; onClose: () => void }) {
   const [platform, setPlatform] = useState<PlatformId>("macos");
-  const active = PLATFORMS.find((item) => item.id === platform) ?? PLATFORMS[0];
+  const [direction, setDirection] = useState(1);
+  const reduced = useReducedMotion();
+  const index = PLATFORMS.findIndex((item) => item.id === platform);
+  const active = PLATFORMS[index] ?? PLATFORMS[0];
+
+  const select = (next: PlatformId) => {
+    const nextIndex = PLATFORMS.findIndex((item) => item.id === next);
+    setDirection(nextIndex > index ? 1 : -1);
+    setPlatform(next);
+  };
 
   return (
     <Modal open={open} onClose={onClose} labelledBy="download-title">
@@ -29,7 +47,7 @@ export function DownloadDialog({ open, tier, onClose }: { open: boolean; tier: "
           onClick={onClose}
           aria-label="Close"
           data-autofocus
-          className="-mr-1 -mt-1 flex h-8 w-8 items-center justify-center rounded-[7px] text-muted transition-colors hover:bg-mist hover:text-ink"
+          className="press -mr-1 -mt-1 flex h-8 w-8 items-center justify-center rounded-[7px] text-muted hover:bg-mist hover:text-ink"
         >
           <svg viewBox="0 0 16 16" fill="none" className="h-3.5 w-3.5" aria-hidden="true">
             <path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
@@ -44,8 +62,8 @@ export function DownloadDialog({ open, tier, onClose }: { open: boolean; tier: "
             role="tab"
             type="button"
             aria-selected={platform === item.id}
-            onClick={() => setPlatform(item.id)}
-            className={`flex-1 rounded-[6px] px-2 py-1.5 text-[12.5px] font-medium transition-colors duration-200 ${
+            onClick={() => select(item.id)}
+            className={`press flex-1 rounded-[6px] px-2 py-1.5 text-[12.5px] font-medium ${
               platform === item.id ? "bg-white text-ink shadow-[0_1px_2px_rgba(11,12,14,0.06)]" : "text-muted hover:text-body"
             }`}
           >
@@ -56,11 +74,50 @@ export function DownloadDialog({ open, tier, onClose }: { open: boolean; tier: "
 
       <div className="mt-4 rounded-[9px] border border-line bg-mist/60 p-3">
         <div className="flex items-center justify-between gap-3">
-          <code className="min-w-0 truncate font-mono text-[12px] text-ink">{active.command}</code>
-          <CopyButton text={active.command} label="Copy" compact />
+          <div className="relative min-w-0 flex-1 overflow-hidden">
+            {reduced ? (
+              <code className="block truncate font-mono text-[12px] text-ink">{active.command}</code>
+            ) : (
+              <AnimatePresence mode="wait" initial={false} custom={direction}>
+                <motion.code
+                  key={platform}
+                  custom={direction}
+                  variants={swap}
+                  initial="enter"
+                  animate="center"
+                  exit="exit"
+                  transition={{ duration: 0.16, ease: EASE }}
+                  className="block truncate font-mono text-[12px] text-ink"
+                >
+                  {active.command}
+                </motion.code>
+              </AnimatePresence>
+            )}
+          </div>
+          <CopyButton key={platform} text={active.command} label="Copy" compact />
         </div>
       </div>
-      <p className="mt-2.5 font-mono text-[10.5px] leading-relaxed text-muted">{active.requirement}</p>
+
+      <div className="relative mt-2.5 h-[18px] overflow-hidden">
+        {reduced ? (
+          <p className="font-mono text-[10.5px] leading-relaxed text-muted">{active.requirement}</p>
+        ) : (
+          <AnimatePresence mode="wait" initial={false} custom={direction}>
+            <motion.p
+              key={platform}
+              custom={direction}
+              variants={swap}
+              initial="enter"
+              animate="center"
+              exit="exit"
+              transition={{ duration: 0.16, ease: EASE, delay: 0.03 }}
+              className="absolute inset-x-0 top-0 font-mono text-[10.5px] leading-relaxed text-muted"
+            >
+              {active.requirement}
+            </motion.p>
+          </AnimatePresence>
+        )}
+      </div>
 
       {tier === "pro" ? (
         <p className="mt-4 rounded-[9px] border border-accent-line bg-accent-soft px-3 py-2.5 text-[12.5px] leading-relaxed text-accent">
@@ -74,3 +131,4 @@ export function DownloadDialog({ open, tier, onClose }: { open: boolean; tier: "
     </Modal>
   );
 }
+

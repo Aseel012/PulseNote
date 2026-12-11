@@ -52,7 +52,7 @@ export function Nav() {
               <a
                 key={link.href}
                 href={link.href}
-                className="group relative py-1 text-[13.5px] text-body transition-colors duration-200 hover:text-ink"
+                className="group relative py-1 text-[13.5px] text-body transition-colors duration-200 hover:text-ink active:text-ink"
               >
                 {link.label}
                 <span className="absolute inset-x-0 -bottom-[3px] h-px origin-left scale-x-0 bg-ink transition-transform duration-300 ease-out group-hover:scale-x-100" />
@@ -72,7 +72,7 @@ export function Nav() {
               aria-expanded={menuOpen}
               aria-controls="mobile-nav"
               aria-label={menuOpen ? "Close menu" : "Open menu"}
-              className="flex h-9 w-9 items-center justify-center rounded-[7px] border border-line text-ink transition-colors hover:border-line-strong lg:hidden"
+              className="press flex h-9 w-9 items-center justify-center rounded-[7px] border border-line text-ink hover:border-line-strong lg:hidden"
             >
               <svg viewBox="0 0 16 16" fill="none" className="h-3.5 w-3.5" aria-hidden="true">
                 {menuOpen ? (
@@ -102,7 +102,7 @@ export function Nav() {
                   key={link.href}
                   href={link.href}
                   onClick={() => setMenuOpen(false)}
-                  className="border-b border-line/70 py-3 text-[15px] text-body last:border-b-0 hover:text-ink"
+                  className="border-b border-line/70 py-3 text-[15px] text-body last:border-b-0 hover:text-ink active:text-ink"
                 >
                   {link.label}
                 </a>
@@ -117,3 +117,4 @@ export function Nav() {
     </header>
   );
 }
+

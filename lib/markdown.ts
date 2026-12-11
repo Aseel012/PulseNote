@@ -5,10 +5,10 @@ import type { NoteMode } from "./notes";
  * Deliberately small: a title, then sections. Every preset produces the same
  * shape, which is what the templates promise.
  */
-export function renderMarkdown(mode: NoteMode): string {
-  const lines: string[] = [`# ${mode.title}`, ""];
+export function renderNote(note: { title: string; sections: { heading: string; lines: string[] }[] }): string {
+  const lines: string[] = [`# ${note.title}`, ""];
 
-  for (const section of mode.sections) {
+  for (const section of note.sections) {
     lines.push(`## ${section.heading}`, "");
     for (const line of section.lines) {
       lines.push(line);
@@ -17,6 +17,10 @@ export function renderMarkdown(mode: NoteMode): string {
   }
 
   return `${lines.join("\n").trimEnd()}\n`;
+}
+
+export function renderMarkdown(mode: NoteMode): string {
+  return renderNote(mode);
 }
 
 /** Real word count of the rendered note, so the page never states an invented figure. */
@@ -41,3 +45,4 @@ export function tokenizeMarkdown(source: string): MarkdownToken[][] {
       return [{ text: line, tone: line ? ("text" as const) : ("text" as const) }];
     });
 }
+

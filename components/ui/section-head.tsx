@@ -13,7 +13,7 @@ export function SectionHead({
   return (
     <div>
       <div className="border-t border-line pt-4">
-        <span className="label">{label}</span>
+        <span className="eyebrow">{label}</span>
       </div>
       <Reveal className="mt-8">
         <h2 className="max-w-[26ch] text-balance text-[clamp(1.85rem,4.2vw,3rem)] font-semibold leading-[1.03] tracking-[-0.035em] text-ink">
@@ -24,3 +24,4 @@ export function SectionHead({
     </div>
   );
 }
+

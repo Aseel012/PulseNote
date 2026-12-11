@@ -18,10 +18,16 @@
     color: #0b0c0e;
   }
 
+  /* One focus ring for every control on the page: keyboard only, accent, 2px,
+     offset so it never sits under the element's own border. */
   :focus-visible {
     outline: 2px solid #2444e5;
     outline-offset: 2px;
     border-radius: 3px;
+  }
+
+  :focus:not(:focus-visible) {
+    outline: none;
   }
 
   h1,
@@ -32,8 +38,38 @@
 }
 
 @layer components {
+  /* Every pressable thing answers on press, not only on hover. */
+  .press {
+    transition:
+      transform 160ms cubic-bezier(0.23, 1, 0.32, 1),
+      color 200ms ease,
+      background-color 200ms ease,
+      border-color 200ms ease,
+      opacity 200ms ease;
+  }
+
+  .press:active {
+    transform: scale(0.97);
+  }
+
+  /* Card hover lift. Compositor-only, and only where a real pointer exists so
+     a tap on a phone never leaves a card stuck in the hovered state. */
+  .lift {
+    transition: transform 200ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .lift:hover {
+      transform: translateY(-3px);
+    }
+  }
+
   .shell {
     @apply mx-auto w-full max-w-shell px-5 sm:px-8;
+  }
+
+  .eyebrow {
+    @apply font-mono text-[11px] font-medium uppercase tracking-[0.19em] text-[#5f646c];
   }
 
   .label {
@@ -90,4 +126,9 @@
   .wave-bar {
     animation: none !important;
   }
+
+  .animate-ping {
+    animation: none !important;
+  }
 }
+

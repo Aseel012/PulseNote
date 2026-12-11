@@ -21,7 +21,7 @@ export function DownloadButton({
       <button
         type="button"
         onClick={() => open(tier)}
-        className={`group inline-flex h-11 w-full items-center justify-center gap-2.5 rounded-[9px] px-5 text-[13.5px] font-medium transition-colors duration-200 sm:w-auto ${
+        className={`press group inline-flex h-11 w-full items-center justify-center gap-2.5 rounded-[9px] px-5 text-[13.5px] font-medium transition-colors duration-200 sm:w-auto ${
           variant === "primary"
             ? "bg-ink text-white hover:bg-[#22252a]"
             : "border border-line bg-white text-ink hover:border-line-strong hover:bg-mist/60"
@@ -35,3 +35,4 @@ export function DownloadButton({
     </Magnetic>
   );
 }
+

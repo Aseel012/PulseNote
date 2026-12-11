@@ -91,7 +91,7 @@ export function Demo() {
                   aria-controls="demo-panel"
                   tabIndex={state.modeId === item.id ? 0 : -1}
                   onClick={() => select(item.id)}
-                  className={`relative rounded-[6px] px-3 py-1.5 text-[12.5px] font-medium transition-colors duration-200 ${
+                  className={`press relative rounded-[6px] px-3 py-1.5 text-[12.5px] font-medium ${
                     state.modeId === item.id ? "text-ink" : "text-muted hover:text-body"
                   }`}
                 >
@@ -115,7 +115,7 @@ export function Demo() {
                   play("tap");
                 }}
                 disabled={recording}
-                className="inline-flex h-9 items-center gap-2 rounded-[7px] border border-line bg-white px-3 text-[12.5px] font-medium text-body transition-colors duration-200 hover:border-line-strong hover:text-ink disabled:cursor-default disabled:text-muted"
+                className="press inline-flex h-9 items-center gap-2 rounded-[7px] border border-line bg-white px-3 text-[12.5px] font-medium text-body hover:border-line-strong hover:text-ink disabled:cursor-default disabled:text-muted"
               >
                 <span className={`h-1.5 w-1.5 rounded-full ${recording ? "bg-accent" : "bg-ink/30"}`} aria-hidden="true" />
                 {recording ? "Recording" : "Play capture"}
@@ -176,3 +176,4 @@ export function Demo() {
     </section>
   );
 }
+

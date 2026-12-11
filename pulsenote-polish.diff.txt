@@ -1,0 +1,572 @@
+diff --git a/app/globals.css b/app/globals.css
+index e889a94..e70b6cb 100644
+--- a/app/globals.css
++++ b/app/globals.css
+@@ -36,6 +36,10 @@
+     @apply mx-auto w-full max-w-shell px-5 sm:px-8;
+   }
+ 
++  .eyebrow {
++    @apply font-mono text-[11px] font-medium uppercase tracking-[0.19em] text-[#5f646c];
++  }
++
+   .label {
+     @apply font-mono text-[10.5px] uppercase tracking-[0.15em] text-muted;
+   }
+diff --git a/components/features.tsx b/components/features.tsx
+index b847c87..c89913b 100644
+--- a/components/features.tsx
++++ b/components/features.tsx
+@@ -9,19 +9,30 @@ import { CopyButton } from "./ui/copy-button";
+ import { Reveal } from "./ui/reveal";
+ import { SectionHead } from "./ui/section-head";
+ 
++/**
++ * One specimen grammar for all six cards: a row is 32px tall with 8px side
++ * padding, a panel is filled with the same 8px vertical padding, and no
++ * specimen adds vertical padding of its own. The slot is bottom-anchored in a
++ * shared min-height, so the last line of every specimen in a row sits on one
++ * baseline and the columns line up.
++ */
++const ROW = "flex h-8 items-center gap-2 rounded-[6px] px-2 transition-colors duration-200";
++const PANEL = "rounded-[6px] bg-mist px-2.5 py-2";
++const SLOT = "mt-auto flex flex-col justify-end pt-4 sm:min-h-[112px]";
++
+ function StoreSpecimen() {
+   return (
+     <div className="space-y-1.5 font-mono text-[10.5px]">
+-      <div className="flex items-baseline justify-between gap-2 rounded-[6px] px-2 py-1.5 transition-colors duration-200 hover:bg-mist">
+-        <span className="truncate text-body">notes.db</span>
++      <div className={`${ROW} justify-between hover:bg-mist`}>
++        <span className="min-w-0 truncate text-body">notes.db</span>
+         <span className="shrink-0 text-muted">index only</span>
+       </div>
+-      <div className="flex items-baseline justify-between gap-2 rounded-[6px] px-2 py-1.5 transition-colors duration-200 hover:bg-mist">
+-        <span className="truncate text-body">notes/</span>
++      <div className={`${ROW} justify-between hover:bg-mist`}>
++        <span className="min-w-0 truncate text-body">notes/</span>
+         <span className="shrink-0 text-muted">markdown</span>
+       </div>
+-      <div className="flex items-baseline justify-between gap-2 rounded-[6px] px-2 py-1.5 transition-colors duration-200 hover:bg-mist">
+-        <span className="truncate text-accent">pn reindex</span>
++      <div className={`${ROW} justify-between hover:bg-mist`}>
++        <span className="min-w-0 truncate text-accent">pn reindex</span>
+         <span className="shrink-0 text-muted">rebuilds it</span>
+       </div>
+     </div>
+@@ -31,8 +42,8 @@ function StoreSpecimen() {
+ function CliSpecimen() {
+   const command = "pn new standup";
+   return (
+-    <div className="flex items-center justify-between gap-2 rounded-[7px] border border-line bg-mist/60 px-2.5 py-2">
+-      <code className="truncate font-mono text-[11px] text-ink">
++    <div className={`${ROW} -mx-2 justify-between hover:bg-mist`}>
++      <code className="min-w-0 truncate font-mono text-[11px] text-ink">
+         <span className="text-muted">$ </span>
+         {command}
+       </code>
+@@ -57,15 +68,15 @@ function TemplatesSpecimen() {
+               play("tap");
+             }}
+             aria-pressed={index === position}
+-            className={`rounded-[5px] border px-1.5 py-0.5 font-mono text-[10px] transition-colors duration-200 ${
+-              index === position ? "border-accent-line bg-white text-accent" : "border-line text-muted hover:text-body"
++            className={`rounded-[5px] px-1.5 py-0.5 font-mono text-[10px] transition-colors duration-200 ${
++              index === position ? "bg-accent-soft text-accent" : "text-muted hover:bg-mist hover:text-body"
+             }`}
+           >
+             {mode.id}.md
+           </button>
+         ))}
+       </div>
+-      <div className="mt-2.5 min-h-[54px] rounded-[6px] border border-line bg-mist/60 p-2.5">
++      <div className={`mt-2.5 ${PANEL}`}>
+         <AnimatePresence mode="wait" initial={false}>
+           <motion.pre
+             key={index}
+@@ -73,7 +84,7 @@ function TemplatesSpecimen() {
+             animate={{ opacity: 1 }}
+             exit={{ opacity: 0 }}
+             transition={{ duration: 0.15 }}
+-            className="whitespace-pre-wrap font-mono text-[10px] leading-[1.7] text-body"
++            className="whitespace-pre-wrap font-mono text-[10px] leading-[1.6] text-body"
+           >
+             {`# ${MODES[index].title.split(" — ")[0]}\n` + MODES[index].sections.map((section) => `## ${section.heading}`).join("\n")}
+           </motion.pre>
+@@ -91,14 +102,11 @@ const COMMITS = [
+ 
+ function GitSpecimen() {
+   return (
+-    <ul className="space-y-1 font-mono text-[10px]">
++    <ul className="space-y-1.5 font-mono text-[10.5px]">
+       {COMMITS.map((commit) => (
+-        <li
+-          key={commit.hash}
+-          className="flex items-baseline gap-2 rounded-[5px] px-1.5 py-1 transition-colors duration-200 hover:bg-mist"
+-        >
+-          <span className="text-muted">{commit.hash}</span>
+-          <span className="truncate text-body">{commit.subject}</span>
++        <li key={commit.hash} className={`${ROW} hover:bg-mist`}>
++          <span className="shrink-0 text-muted">{commit.hash}</span>
++          <span className="min-w-0 truncate text-body">{commit.subject}</span>
+         </li>
+       ))}
+     </ul>
+@@ -107,16 +115,16 @@ function GitSpecimen() {
+ 
+ function VaultSpecimen() {
+   return (
+-    <div className="space-y-1.5 font-mono text-[10px]">
+-      <div className="flex items-center gap-2 rounded-[5px] px-1.5 py-1">
+-        <span className="truncate text-muted">templates/standup.md</span>
++    <div className="space-y-1.5 font-mono text-[10.5px]">
++      <div className={ROW}>
++        <span className="min-w-0 truncate text-muted">templates/standup.md</span>
+       </div>
+-      <div className="flex items-center gap-2 pl-1.5 text-muted" aria-hidden="true">
++      <div className={`${ROW} text-muted`} aria-hidden="true">
+         <span className="text-accent">↓</span>
+         <span>destination</span>
+       </div>
+-      <div className="flex items-center gap-2 rounded-[5px] bg-mist px-1.5 py-1">
+-        <span className="truncate text-body">~/vault/work/standup/</span>
++      <div className={`${ROW} bg-mist`}>
++        <span className="min-w-0 truncate text-body">~/vault/work/standup/</span>
+       </div>
+     </div>
+   );
+@@ -124,7 +132,7 @@ function VaultSpecimen() {
+ 
+ function NetworkSpecimen() {
+   return (
+-    <div className="rounded-[6px] border border-line bg-mist/60 p-2.5 font-mono text-[10px] leading-[1.8]">
++    <div className={`${PANEL} font-mono text-[10px] leading-[1.6]`}>
+       <p className="text-body">egress.log</p>
+       <p className="text-muted">— no endpoints configured</p>
+       <p className="text-muted">— nothing to send</p>
+@@ -169,7 +177,7 @@ export function Features() {
+                 <p className="label">{feature.label}</p>
+                 <h3 className="mt-3 text-[14.5px] font-medium leading-[1.4] tracking-[-0.01em] text-ink">{feature.title}</h3>
+                 <p className="mt-2 text-[12.5px] leading-[1.6] text-muted">{feature.body}</p>
+-                <div className="mt-auto pt-4">
++                <div className={SLOT}>
+                   <Specimen />
+                 </div>
+               </motion.article>
+diff --git a/components/hero-headline.tsx b/components/hero-headline.tsx
+index ff45825..bc4cb48 100644
+--- a/components/hero-headline.tsx
++++ b/components/hero-headline.tsx
+@@ -9,14 +9,24 @@ const LINE_ONE = ["Talk", "for", "a", "minute."];
+ const LINE_TWO = ["Commit", "a"];
+ const PHRASE = ["clean", "note"];
+ 
+-const HANDLES = [
+-  "-left-[2.5px] -top-[2.5px]",
+-  "-right-[2.5px] -top-[2.5px]",
+-  "-left-[2.5px] -bottom-[2.5px]",
+-  "-right-[2.5px] -bottom-[2.5px]",
+-];
+-
+ const EASE = "cubic-bezier(0.22, 1, 0.36, 1)";
++const ZERO: Box = { x: 0, y: 0, w: 0, h: 0 };
++const CORNERS = [
++  [0, 0],
++  [1, 0],
++  [0, 1],
++  [1, 1],
++] as const;
++
++// translate + scale from a 1px anchor: the frame changes position and size
++// without a single layout property, and a 1px edge stays a 1px edge because
++// only its length is scaled.
++const place = (x: number, y: number, sx = 1, sy = 1) => `translate3d(${x}px, ${y}px, 0) scale(${sx}, ${sy})`;
++
++const EDGE = "absolute left-0 top-0 h-px w-px origin-top-left bg-accent will-change-transform";
++const HANDLE = "absolute left-0 top-0 h-[5px] w-[5px] border border-accent bg-white will-change-transform";
++const CHIP =
++  "num absolute left-0 top-0 inline-flex h-[15px] w-[54px] items-center justify-center whitespace-nowrap rounded-[3px] border border-accent bg-white text-[9.5px] leading-none tracking-normal text-accent will-change-transform";
+ 
+ export function HeroHeadline() {
+   const reduced = useReducedMotion();
+@@ -77,12 +87,20 @@ export function HeroHeadline() {
+     setVisible(true);
+   };
+ 
+-  const geoTransition =
+-    visible && had.current
+-      ? `transform 170ms ${EASE}, width 170ms ${EASE}, height 170ms ${EASE}, opacity 110ms linear`
+-      : visible
+-        ? "opacity 110ms linear"
+-        : "opacity 130ms linear";
++  const frame = geo ?? ZERO;
++  // Geometry is set in one commit; only transform and opacity are eased. The
++  // first appearance after a fresh measure just fades in where it lands.
++  const moveTransition = reduced ? "none" : visible && had.current ? `transform 200ms ${EASE}` : "none";
++  const fadeTransition = reduced ? "none" : visible ? "opacity 110ms linear" : "opacity 130ms linear";
++
++  const edges = [
++    { key: "top", x: frame.x, y: frame.y, sx: frame.w, sy: 1 },
++    { key: "bottom", x: frame.x, y: frame.y + frame.h - 1, sx: frame.w, sy: 1 },
++    { key: "left", x: frame.x, y: frame.y, sx: 1, sy: frame.h },
++    { key: "right", x: frame.x + frame.w - 1, y: frame.y, sx: 1, sy: frame.h },
++  ];
++
++  const corners = CORNERS.map(([cx, cy]) => [frame.x + cx * frame.w, frame.y + cy * frame.h] as const);
+ 
+   return (
+     <motion.h1
+@@ -93,7 +111,7 @@ export function HeroHeadline() {
+       onPointerEnter={measure}
+       onPointerMove={onMove}
+       onPointerLeave={() => setVisible(false)}
+-      className="relative max-w-[15ch] text-[clamp(2.65rem,7.4vw,4.85rem)] font-semibold leading-[0.97] tracking-[-0.042em] text-ink"
++      className="relative max-w-[15ch] text-[clamp(2.45rem,6.5vw,4.3rem)] font-semibold leading-[0.92] tracking-[-0.028em] text-ink"
+     >
+       {LINE_ONE.map((word, i) => (
+         <span key={word}>
+@@ -120,6 +138,7 @@ export function HeroHeadline() {
+               {i < PHRASE.length - 1 ? " " : null}
+             </span>
+           ))}
++          .
+           <motion.span
+             aria-hidden="true"
+             initial={reduced ? false : { scaleX: 0 }}
+@@ -128,28 +147,22 @@ export function HeroHeadline() {
+             className="absolute inset-x-0 -bottom-1 h-[2px] origin-left bg-accent sm:-bottom-1.5"
+           />
+         </span>
+-        .
+       </span>
+ 
+       <span
+         aria-hidden="true"
+-        style={{
+-          transform: `translate3d(${geo ? geo.x : 0}px, ${geo ? geo.y : 0}px, 0)`,
+-          width: geo ? geo.w : 0,
+-          height: geo ? geo.h : 0,
+-          opacity: visible ? 1 : 0,
+-          transition: reduced ? "none" : geoTransition,
+-        }}
+-        className="pointer-events-none absolute left-0 top-0 z-20 select-none border border-accent will-change-transform"
++        className="pointer-events-none absolute inset-0 z-20 select-none"
++        style={{ opacity: visible ? 1 : 0, transition: fadeTransition }}
+       >
+-        {HANDLES.map((pos) => (
+-          <span key={pos} className={`absolute h-[5px] w-[5px] border border-accent bg-white ${pos}`} />
++        {edges.map((edge) => (
++          <span key={edge.key} className={EDGE} style={{ transform: place(edge.x, edge.y, edge.sx, edge.sy), transition: moveTransition }} />
+         ))}
+-        {geo ? (
+-          <span className="num absolute -bottom-[26px] left-0 inline-flex h-[15px] items-center whitespace-nowrap rounded-[3px] border border-accent bg-white px-[3px] text-[9.5px] leading-none tracking-normal text-accent">
+-            {Math.round(geo.w)} × {Math.round(geo.h)}
+-          </span>
+-        ) : null}
++        {corners.map(([x, y], i) => (
++          <span key={i} className={HANDLE} style={{ transform: place(x - 2.5, y - 2.5), transition: moveTransition }} />
++        ))}
++        <span className={CHIP} style={{ transform: place(frame.x, frame.y + frame.h + 11), transition: moveTransition }}>
++          {Math.round(frame.w)} × {Math.round(frame.h)}
++        </span>
+       </span>
+     </motion.h1>
+   );
+diff --git a/components/hero.tsx b/components/hero.tsx
+index 08e0d69..e49e0fc 100644
+--- a/components/hero.tsx
++++ b/components/hero.tsx
+@@ -6,6 +6,7 @@ import { renderMarkdown, wordCount } from "@/lib/markdown";
+ import { PROOFS } from "@/lib/content";
+ import { DownloadButton } from "./ui/download-button";
+ import { NoteList } from "./note-list";
++import { IsoHero } from "./ui/iso-hero";
+ import { MarkdownBlock } from "./ui/markdown-block";
+ import { Reveal } from "./ui/reveal";
+ import { Waveform } from "./ui/waveform";
+@@ -23,10 +24,12 @@ const standupMarkdown = renderMarkdown(standup);
+ export function Hero() {
+   return (
+     <section id="top" className="shell pt-12 sm:pt-16 lg:pt-20">
++      <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_380px] lg:items-center lg:gap-14">
++      <div>
+       <HeroHeadline />
+ 
+       <Reveal delay={0.15}>
+-        <p className="mt-7 max-w-[54ch] text-[16px] leading-[1.62] text-body sm:text-[17px]">
++        <p className="mt-7 max-w-[60ch] text-pretty text-[15.5px] leading-[1.6] text-body sm:text-[16px]">
+           PulseNote records your voice, structures it with the template you picked, and writes the Markdown to your repo or your
+           vault. Everything runs on your machine.
+         </p>
+@@ -36,7 +39,7 @@ export function Hero() {
+         <DownloadButton>Download for macOS</DownloadButton>
+         <a
+           href="#demo"
+-          className="group inline-flex h-11 items-center justify-center gap-2 rounded-[9px] px-2 text-[13.5px] font-medium text-body transition-colors hover:text-ink"
++          className="group inline-flex h-11 items-center justify-center gap-2 rounded-[9px] border border-line-strong bg-white px-4 text-[13.5px] font-medium text-ink transition-colors hover:border-ink/25 hover:bg-mist"
+         >
+           See it work
+           <svg viewBox="0 0 16 16" fill="none" className="h-3.5 w-3.5 transition-transform duration-300 ease-out group-hover:translate-x-[3px]" aria-hidden="true">
+@@ -44,9 +47,15 @@ export function Hero() {
+           </svg>
+         </a>
+       </Reveal>
++      </div>
++
++      <div className="hidden lg:block">
++        <IsoHero className="w-full" />
++      </div>
++      </div>
+ 
+       <Reveal delay={0.1} className="mt-12 sm:mt-14">
+-        <div className="overflow-hidden rounded-[14px] border border-line bg-white shadow-frame">
++        <div className="overflow-hidden rounded-[14px] border border-line bg-white">
+           <div className="flex h-11 items-center justify-between gap-3 border-b border-line px-3.5 sm:px-4">
+             <div className="flex min-w-0 items-center gap-2.5">
+               <span className="flex shrink-0 gap-1.5" aria-hidden="true">
+@@ -100,11 +109,11 @@ export function Hero() {
+       </Reveal>
+ 
+       <Reveal delay={0.05} className="mt-10">
+-        <dl className="grid grid-cols-2 gap-y-6 border-t border-line pt-6 sm:grid-cols-4">
++        <dl className="grid grid-cols-2 gap-x-6 gap-y-5 border-t border-line pt-6 sm:grid-cols-4">
+           {PROOFS.map((proof) => (
+-            <div key={proof.label} className="pr-4">
+-              <dt className="num text-[22px] font-medium leading-none tracking-[-0.02em] text-ink">{proof.value}</dt>
+-              <dd className="mt-2 font-mono text-[10.5px] uppercase tracking-[0.12em] text-muted">{proof.label}</dd>
++            <div key={proof.label} className="flex items-baseline gap-2.5">
++              <dt className="num text-[20px] font-medium leading-none tracking-[-0.02em] text-ink">{proof.value}</dt>
++              <dd className="text-[12.5px] leading-[1.2] text-body">{proof.label}</dd>
+             </div>
+           ))}
+         </dl>
+diff --git a/components/pricing.tsx b/components/pricing.tsx
+index 08e9715..274703e 100644
+--- a/components/pricing.tsx
++++ b/components/pricing.tsx
+@@ -61,20 +61,18 @@ export function Pricing() {
+         </div>
+       </Reveal>
+ 
+-      <div className="mt-6 grid gap-4 sm:grid-cols-2">
++      <div className="mt-6 grid max-w-[880px] gap-3 sm:grid-cols-2">
+         {PLANS.map((plan, index) => {
+           const pro = plan.id === "pro";
+           return (
+             <Reveal key={plan.id} delay={index * 0.05}>
+               <div
+-                className={`flex h-full flex-col rounded-[12px] border p-6 ${
+-                  pro ? "border-accent-line bg-white shadow-frame" : "border-line bg-white"
+-                }`}
++                className={`flex h-full flex-col rounded-[12px] p-6 ${pro ? "bg-mist" : "bg-[#fbfbfa]"}`}
+               >
+                 <div className="flex items-baseline justify-between gap-3">
+                   <h3 className="text-[15px] font-medium text-ink">{plan.name}</h3>
+                   {pro ? (
+-                    <span className="rounded-[5px] border border-accent-line bg-accent-soft px-1.5 py-0.5 font-mono text-[9.5px] uppercase tracking-[0.12em] text-accent">
++                    <span className="rounded-[5px] bg-accent-soft px-1.5 py-0.5 font-mono text-[9.5px] uppercase tracking-[0.12em] text-accent">
+                       recommended
+                     </span>
+                   ) : null}
+@@ -87,7 +85,7 @@ export function Pricing() {
+                   </span>
+                   <AnimatePresence mode="wait" initial={false}>
+                     <motion.span
+-                      key={`${plan.id}-${cycle}`}
++                      key={`${plan.id}-${plan.price[cycle]}`}
+                       initial={{ opacity: 0, y: 6 }}
+                       animate={{ opacity: 1, y: 0 }}
+                       exit={{ opacity: 0, y: -6 }}
+@@ -101,8 +99,8 @@ export function Pricing() {
+                     {plan.price[cycle] === "$0" ? plan.cadence : "/ month"}
+                   </span>
+                 </div>
+-                <p className="mt-1.5 h-4 font-mono text-[10px] text-muted">
+-                  {pro && cycle === "yearly" ? "billed $72 a year" : pro ? "billed monthly" : "no expiry"}
++                <p className="mt-2 h-4 text-[12.5px] leading-none text-muted">
++                  {pro ? (cycle === "yearly" ? "Billed yearly" : "Billed monthly") : "Free forever"}
+                 </p>
+ 
+                 <ul className="mt-6 space-y-2.5 border-t border-line pt-5">
+@@ -118,7 +116,7 @@ export function Pricing() {
+                   <DownloadButton tier={pro ? "pro" : "free"} variant={pro ? "primary" : "outline"} className="w-full [&>button]:w-full">
+                     {plan.cta}
+                   </DownloadButton>
+-                  <p className="mt-3 font-mono text-[10px] text-muted">
++                  <p className="mt-3 text-[12.5px] leading-[1.5] text-muted">
+                     {pro ? (cycle === "yearly" ? "Billed $72 a year. Cancel in the app." : "Billed monthly. Cancel in the app.") : plan.note}
+                   </p>
+                 </div>
+diff --git a/components/ui/iso-hero.tsx b/components/ui/iso-hero.tsx
+new file mode 100644
+index 0000000..0328738
+--- /dev/null
++++ b/components/ui/iso-hero.tsx
+@@ -0,0 +1,33 @@
++/**
++ * Hero illustration: voice in on the left sheet, structured Markdown out on the
++ * right one. Isometric, thin strokes, page palette, one accent. Decorative.
++ */
++export function IsoHero({ className = "" }: { className?: string }) {
++  return (
++    <svg
++      viewBox="60 55 380 175"
++      fill="none"
++      aria-hidden="true"
++      className={className}
++      strokeLinejoin="round"
++      strokeLinecap="round"
++    >
++      {/* voice sheet */}
++      <polygon points="252.2,133 177.7,176 177.7,183 252.2,140" fill="#faf9f7" stroke="#d7d6d1" strokeWidth="1" />
++      <polygon points="75.5,117 177.7,176 177.7,183 75.5,124" fill="#f4f3f0" stroke="#d7d6d1" strokeWidth="1" />
++      <polygon points="150,74 252.2,133 177.7,176 75.5,117" fill="#ffffff" stroke="#d7d6d1" strokeWidth="1" />
++      <g stroke="#2444e5" strokeWidth="1.8">
++        <path d="M124.9 102.5V92.5M131.8 106.5V88.5M138.7 110.5V84.5M145.7 114.5V99.5M152.6 118.5V88.5M159.5 122.5V100.5M166.5 126.5V114.5M173.4 130.5V106.5M180.3 134.5V117.5M187.2 138.5V129.5M194.2 142.5V121.5M201.1 146.5V132.5" />
++      </g>
++
++      {/* markdown sheet */}
++      <polygon points="424.2,155 349.7,198 349.7,205 424.2,162" fill="#faf9f7" stroke="#d7d6d1" strokeWidth="1" />
++      <polygon points="247.5,139 349.7,198 349.7,205 247.5,146" fill="#f4f3f0" stroke="#d7d6d1" strokeWidth="1" />
++      <polygon points="322,96 424.2,155 349.7,198 247.5,139" fill="#ffffff" stroke="#d7d6d1" strokeWidth="1" />
++      <g stroke="#cfcdc7" strokeWidth="1.4">
++        <path d="M308.1 118L368.8 153M296 125L375.7 171M283.9 132L330.7 159" />
++      </g>
++      <path d="M320.3 111L394.7 154" stroke="#0b0c0e" strokeWidth="1.8" />
++    </svg>
++  );
++}
+diff --git a/components/ui/reveal.tsx b/components/ui/reveal.tsx
+index c3cec44..cb89536 100644
+--- a/components/ui/reveal.tsx
++++ b/components/ui/reveal.tsx
+@@ -1,8 +1,12 @@
+ "use client";
+ 
+-import { motion, useReducedMotion } from "motion/react";
+ import type { ReactNode } from "react";
+ 
++/**
++ * Sections render at full opacity on first paint. The reference standard
++ * (aiforui.dev/skills, /remove-animations) treats a fade-in on every section
++ * as the classic over-animation: it delays content for no information gain.
++ */
+ export function Reveal({
+   children,
+   delay = 0,
+@@ -12,17 +16,6 @@ export function Reveal({
+   delay?: number;
+   className?: string;
+ }) {
+-  const reduced = useReducedMotion();
+-
+-  return (
+-    <motion.div
+-      className={className}
+-      initial={reduced ? false : { opacity: 0, y: 14 }}
+-      whileInView={{ opacity: 1, y: 0 }}
+-      viewport={{ once: true, margin: "-70px 0px -60px 0px" }}
+-      transition={{ duration: 0.6, delay, ease: [0.22, 1, 0.36, 1] }}
+-    >
+-      {children}
+-    </motion.div>
+-  );
++  void delay;
++  return <div className={className}>{children}</div>;
+ }
+diff --git a/components/ui/section-head.tsx b/components/ui/section-head.tsx
+index 390bb9c..93c88f5 100644
+--- a/components/ui/section-head.tsx
++++ b/components/ui/section-head.tsx
+@@ -13,7 +13,7 @@ export function SectionHead({
+   return (
+     <div>
+       <div className="border-t border-line pt-4">
+-        <span className="label">{label}</span>
++        <span className="eyebrow">{label}</span>
+       </div>
+       <Reveal className="mt-8">
+         <h2 className="max-w-[26ch] text-balance text-[clamp(1.85rem,4.2vw,3rem)] font-semibold leading-[1.03] tracking-[-0.035em] text-ink">
+diff --git a/components/ui/waveform.tsx b/components/ui/waveform.tsx
+index 9a57886..6ad21b3 100644
+--- a/components/ui/waveform.tsx
++++ b/components/ui/waveform.tsx
+@@ -1,4 +1,6 @@
+ const BARS = 44;
++const PLAYHEAD = 26;
++const PLAYHEAD_PCT = (PLAYHEAD / (BARS - 1)) * 100;
+ 
+ const HEIGHTS = Array.from({ length: BARS }, (_, index) => {
+   const wave = Math.abs(Math.sin(index * 0.55) * 0.6 + Math.sin(index * 1.9) * 0.4);
+@@ -7,18 +9,15 @@ const HEIGHTS = Array.from({ length: BARS }, (_, index) => {
+ 
+ export function Waveform({ active = false, className = "" }: { active?: boolean; className?: string }) {
+   return (
+-    <div className={`flex h-10 items-center gap-[2px] ${className}`} aria-hidden="true">
++    <div className={`relative flex h-10 items-center gap-[2px] ${className}`} aria-hidden="true">
+       {HEIGHTS.map((height, index) => (
+         <span
+           key={index}
+-          className={`wave-bar w-[2px] flex-1 rounded-full ${active ? "bg-accent/55" : "bg-ink/15"}`}
+-          style={{
+-            height: `${Math.round(height * 100)}%`,
+-            animationDelay: `${(index % 11) * 80}ms`,
+-            animationPlayState: active ? "running" : "paused",
+-          }}
++          className={`w-[2px] flex-1 rounded-full ${index > PLAYHEAD ? "bg-ink/12" : active ? "bg-accent/55" : "bg-ink/15"}`}
++          style={{ height: `${Math.round(height * 100)}%` }}
+         />
+       ))}
++      <span className="absolute inset-y-0 w-px bg-ink/45" style={{ left: `${PLAYHEAD_PCT}%` }} />
+     </div>
+   );
+ }
+diff --git a/components/workflow.tsx b/components/workflow.tsx
+index b4de199..708cf38 100644
+--- a/components/workflow.tsx
++++ b/components/workflow.tsx
+@@ -14,7 +14,7 @@ function CaptureSpecimen() {
+   const [held, setHeld] = useState(false);
+ 
+   return (
+-    <div className="rounded-[10px] border border-line bg-mist/50 p-4">
++    <div className="rounded-[10px] bg-mist p-4">
+       <div className="flex items-baseline justify-between gap-3">
+         <span className="label">capture</span>
+         <span className={`font-mono text-[10.5px] ${held ? "text-accent" : "text-muted"}`}>{held ? "rec 00:07" : "ready"}</span>
+@@ -47,7 +47,7 @@ function StructureSpecimen() {
+   const { play } = useSound();
+ 
+   return (
+-    <div className="rounded-[10px] border border-line bg-mist/50 p-4">
++    <div className="rounded-[10px] bg-mist p-4">
+       <div className="flex items-baseline justify-between gap-3">
+         <span className="label">template</span>
+         <span className="font-mono text-[10.5px] text-muted">~/.pulsenote/templates</span>
+@@ -72,7 +72,7 @@ function StructureSpecimen() {
+           </button>
+         ))}
+       </div>
+-      <div className="mt-3 rounded-[7px] border border-line bg-white p-3">
++      <div className="mt-3 rounded-[7px] bg-white p-3">
+         <AnimatePresence mode="wait" initial={false}>
+           <motion.ul
+             key={id}
+@@ -105,7 +105,7 @@ function SyncSpecimen() {
+       : "~/vault/work/standup/2026-12-10.md";
+ 
+   return (
+-    <div className="rounded-[10px] border border-line bg-mist/50 p-4">
++    <div className="rounded-[10px] bg-mist p-4">
+       <div className="flex items-baseline justify-between gap-3">
+         <span className="label">destination</span>
+         <div className="flex gap-1">
+@@ -129,7 +129,7 @@ function SyncSpecimen() {
+           ))}
+         </div>
+       </div>
+-      <div className="mt-3 rounded-[7px] border border-line bg-white p-3">
++      <div className="mt-3 rounded-[7px] bg-white p-3">
+         <AnimatePresence mode="wait" initial={false}>
+           <motion.pre
+             key={target}

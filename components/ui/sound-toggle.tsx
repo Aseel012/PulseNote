@@ -12,7 +12,7 @@ export function SoundToggle({ className = "" }: { className?: string }) {
       aria-pressed={enabled}
       aria-label={enabled ? "Sound on" : "Sound off"}
       title={enabled ? "Sound on" : "Sound off"}
-      className={`inline-flex h-9 w-9 items-center justify-center rounded-[7px] text-muted transition-colors duration-200 hover:bg-mist hover:text-ink ${className}`}
+      className={`press inline-flex h-9 w-9 items-center justify-center rounded-[7px] text-muted transition-colors duration-200 hover:bg-mist hover:text-ink ${className}`}
     >
       <svg viewBox="0 0 16 16" fill="none" className="h-4 w-4" aria-hidden="true">
         <g stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round">
@@ -30,3 +30,4 @@ export function SoundToggle({ className = "" }: { className?: string }) {
     </button>
   );
 }
+

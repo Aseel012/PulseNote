@@ -9,19 +9,30 @@ import { CopyButton } from "./ui/copy-button";
 import { Reveal } from "./ui/reveal";
 import { SectionHead } from "./ui/section-head";
 
+/**
+ * One specimen grammar for all six cards: a row is 32px tall with 8px side
+ * padding, a panel is filled with the same 8px vertical padding, and no
+ * specimen adds vertical padding of its own. The slot is bottom-anchored in a
+ * shared min-height, so the last line of every specimen in a row sits on one
+ * baseline and the columns line up.
+ */
+const ROW = "flex h-8 items-center gap-2 rounded-[6px] px-2 transition-colors duration-200";
+const PANEL = "rounded-[6px] bg-mist px-2.5 py-2 transition-colors duration-200 hover:bg-[#f2f2ef]";
+const SLOT = "mt-auto flex flex-col justify-end pt-4 sm:min-h-[112px]";
+
 function StoreSpecimen() {
   return (
     <div className="space-y-1.5 font-mono text-[10.5px]">
-      <div className="flex items-baseline justify-between gap-2 rounded-[6px] px-2 py-1.5 transition-colors duration-200 hover:bg-mist">
-        <span className="truncate text-body">notes.db</span>
+      <div className={`${ROW} justify-between hover:bg-mist`}>
+        <span className="min-w-0 truncate text-body">notes.db</span>
         <span className="shrink-0 text-muted">index only</span>
       </div>
-      <div className="flex items-baseline justify-between gap-2 rounded-[6px] px-2 py-1.5 transition-colors duration-200 hover:bg-mist">
-        <span className="truncate text-body">notes/</span>
+      <div className={`${ROW} justify-between hover:bg-mist`}>
+        <span className="min-w-0 truncate text-body">notes/</span>
         <span className="shrink-0 text-muted">markdown</span>
       </div>
-      <div className="flex items-baseline justify-between gap-2 rounded-[6px] px-2 py-1.5 transition-colors duration-200 hover:bg-mist">
-        <span className="truncate text-accent">pn reindex</span>
+      <div className={`${ROW} justify-between hover:bg-mist`}>
+        <span className="min-w-0 truncate text-accent">pn reindex</span>
         <span className="shrink-0 text-muted">rebuilds it</span>
       </div>
     </div>
@@ -31,8 +42,8 @@ function StoreSpecimen() {
 function CliSpecimen() {
   const command = "pn new standup";
   return (
-    <div className="flex items-center justify-between gap-2 rounded-[7px] border border-line bg-mist/60 px-2.5 py-2">
-      <code className="truncate font-mono text-[11px] text-ink">
+    <div className={`${ROW} -mx-2 justify-between hover:bg-mist`}>
+      <code className="min-w-0 truncate font-mono text-[11px] text-ink">
         <span className="text-muted">$ </span>
         {command}
       </code>
@@ -57,15 +68,15 @@ function TemplatesSpecimen() {
               play("tap");
             }}
             aria-pressed={index === position}
-            className={`rounded-[5px] border px-1.5 py-0.5 font-mono text-[10px] transition-colors duration-200 ${
-              index === position ? "border-accent-line bg-white text-accent" : "border-line text-muted hover:text-body"
+            className={`rounded-[5px] px-1.5 py-0.5 font-mono text-[10px] transition duration-200 active:scale-[0.97] ${
+              index === position ? "bg-accent-soft text-accent" : "text-muted hover:bg-mist hover:text-body"
             }`}
           >
             {mode.id}.md
           </button>
         ))}
       </div>
-      <div className="mt-2.5 min-h-[54px] rounded-[6px] border border-line bg-mist/60 p-2.5">
+      <div className={`mt-2.5 ${PANEL}`}>
         <AnimatePresence mode="wait" initial={false}>
           <motion.pre
             key={index}
@@ -73,7 +84,7 @@ function TemplatesSpecimen() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.15 }}
-            className="whitespace-pre-wrap font-mono text-[10px] leading-[1.7] text-body"
+            className="whitespace-pre-wrap font-mono text-[10px] leading-[1.6] text-body"
           >
             {`# ${MODES[index].title.split(" — ")[0]}\n` + MODES[index].sections.map((section) => `## ${section.heading}`).join("\n")}
           </motion.pre>
@@ -91,14 +102,11 @@ const COMMITS = [
 
 function GitSpecimen() {
   return (
-    <ul className="space-y-1 font-mono text-[10px]">
+    <ul className="space-y-1.5 font-mono text-[10.5px]">
       {COMMITS.map((commit) => (
-        <li
-          key={commit.hash}
-          className="flex items-baseline gap-2 rounded-[5px] px-1.5 py-1 transition-colors duration-200 hover:bg-mist"
-        >
-          <span className="text-muted">{commit.hash}</span>
-          <span className="truncate text-body">{commit.subject}</span>
+        <li key={commit.hash} className={`${ROW} hover:bg-mist`}>
+          <span className="shrink-0 text-muted">{commit.hash}</span>
+          <span className="min-w-0 truncate text-body">{commit.subject}</span>
         </li>
       ))}
     </ul>
@@ -107,16 +115,16 @@ function GitSpecimen() {
 
 function VaultSpecimen() {
   return (
-    <div className="space-y-1.5 font-mono text-[10px]">
-      <div className="flex items-center gap-2 rounded-[5px] px-1.5 py-1">
-        <span className="truncate text-muted">templates/standup.md</span>
+    <div className="space-y-1.5 font-mono text-[10.5px]">
+      <div className={ROW}>
+        <span className="min-w-0 truncate text-muted">templates/standup.md</span>
       </div>
-      <div className="flex items-center gap-2 pl-1.5 text-muted" aria-hidden="true">
+      <div className={`${ROW} text-muted`} aria-hidden="true">
         <span className="text-accent">↓</span>
         <span>destination</span>
       </div>
-      <div className="flex items-center gap-2 rounded-[5px] bg-mist px-1.5 py-1">
-        <span className="truncate text-body">~/vault/work/standup/</span>
+      <div className={`${ROW} bg-mist`}>
+        <span className="min-w-0 truncate text-body">~/vault/work/standup/</span>
       </div>
     </div>
   );
@@ -124,7 +132,7 @@ function VaultSpecimen() {
 
 function NetworkSpecimen() {
   return (
-    <div className="rounded-[6px] border border-line bg-mist/60 p-2.5 font-mono text-[10px] leading-[1.8]">
+    <div className={`${PANEL} font-mono text-[10px] leading-[1.6]`}>
       <p className="text-body">egress.log</p>
       <p className="text-muted">— no endpoints configured</p>
       <p className="text-muted">— nothing to send</p>
@@ -160,19 +168,17 @@ export function Features() {
           {FEATURES.map((feature) => {
             const Specimen = SPECIMENS[feature.id];
             return (
-              <motion.article
+              <article
                 key={feature.id}
-                whileHover={{ y: -2 }}
-                transition={{ type: "spring", stiffness: 380, damping: 30 }}
-                className="group flex h-full flex-col bg-white p-5 transition-colors duration-200 hover:bg-[#fdfdfc]"
+                className="lift group flex h-full flex-col bg-white p-5 transition-colors duration-200 hover:bg-[#fdfdfc]"
               >
-                <p className="label">{feature.label}</p>
+                <p className="label transition-colors duration-200 group-hover:text-ink">{feature.label}</p>
                 <h3 className="mt-3 text-[14.5px] font-medium leading-[1.4] tracking-[-0.01em] text-ink">{feature.title}</h3>
                 <p className="mt-2 text-[12.5px] leading-[1.6] text-muted">{feature.body}</p>
-                <div className="mt-auto pt-4">
+                <div className={SLOT}>
                   <Specimen />
                 </div>
-              </motion.article>
+              </article>
             );
           })}
         </div>
@@ -180,3 +186,4 @@ export function Features() {
     </section>
   );
 }
+
